@@ -14,6 +14,7 @@ import {
   Animated,
   NativeSyntheticEvent,
   NativeScrollEvent,
+  Text,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation, CommonActions } from '@react-navigation/native';
@@ -265,9 +266,9 @@ export default function OnboardingScreen() {
           >
             <Typography variant="bodySmall" align="center" color="textSecondary">
               Already have an account?{' '}
-              <Typography variant="bodySmall" color="primary" style={styles.loginBold}>
+              <Text style={[styles.loginBold, { color: palette.brand500 }]}>
                 Login
-              </Typography>
+              </Text>
             </Typography>
           </TouchableOpacity>
         ) : (

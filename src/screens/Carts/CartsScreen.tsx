@@ -3,6 +3,7 @@ import {
   View,
   ScrollView,
   TouchableOpacity,
+  Text,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../design-system/themes/ThemeContext';
@@ -142,7 +143,7 @@ export default function CartsScreen() {
                 <Typography variant="body" color="textSecondary">Delivery Fee</Typography>
                 <Typography variant="body" style={{ fontWeight: '500' }}>
                   {deliveryFee === 0 ? (
-                    <Typography variant="body" color="success" style={{ fontWeight: 'bold' }}>FREE</Typography>
+                    <Text style={{ color: theme.colors.success, fontWeight: 'bold' }}>FREE</Text>
                   ) : (
                     `$${deliveryFee.toFixed(2)}`
                   )}
@@ -162,7 +163,7 @@ export default function CartsScreen() {
                 <View style={[styles.freeShippingTip, { backgroundColor: theme.colors.accentLight }]}>
                   <Ionicons name="gift-outline" size={16} color={theme.colors.accent} style={{ marginRight: 6 }} />
                   <Typography variant="bodySmall" color="textPrimary">
-                    Add <Typography variant="bodySmall" style={{ fontWeight: 'bold' }}>${(100 - subtotal).toFixed(2)}</Typography> more for FREE shipping!
+                    Add <Text style={{ fontWeight: 'bold' }}>${(100 - subtotal).toFixed(2)}</Text> more for FREE shipping!
                   </Typography>
                 </View>
               )}

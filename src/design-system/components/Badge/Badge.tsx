@@ -7,7 +7,7 @@ import { spacing } from '../../tokens/spacing';
 
 export interface BadgeProps {
   label: string;
-  variant?: 'primary' | 'success' | 'warning' | 'info' | 'neutral';
+  variant?: 'primary' | 'success' | 'warning' | 'info' | 'neutral' | 'error';
   style?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
 }
@@ -39,6 +39,10 @@ export const Badge: React.FC<BadgeProps> = ({
     case 'info':
       badgeBgColor = theme.colors.infoLight;
       labelColor = 'info';
+      break;
+    case 'error':
+      badgeBgColor = theme.colors.errorLight;
+      labelColor = 'error';
       break;
     case 'neutral':
       badgeBgColor = theme.colors.backgroundAlt;

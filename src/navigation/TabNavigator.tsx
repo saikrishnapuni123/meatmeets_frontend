@@ -2,8 +2,9 @@ import React from 'react';
 import { Platform } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
+
 import { useTheme } from '../design-system/themes/ThemeContext';
-import HomeScreen from '../screens/Home';
+import HomeNavigator from './HomeNavigator';
 import CartsScreen from '../screens/Carts';
 import AlertsScreen from '../screens/Alerts';
 import ProfileScreen from '../screens/Profile';
@@ -22,16 +23,16 @@ export default function TabNavigator() {
           let iconName: keyof typeof Ionicons.glyphMap;
 
           switch (route.name) {
-            case 'home':
+            case 'HomeTab':
               iconName = focused ? 'home' : 'home-outline';
               break;
-            case 'carts':
+            case 'CartTab':
               iconName = focused ? 'cart' : 'cart-outline';
               break;
-            case 'alerts':
+            case 'AlertsTab':
               iconName = focused ? 'notifications' : 'notifications-outline';
               break;
-            case 'profile':
+            case 'ProfileTab':
               iconName = focused ? 'person' : 'person-outline';
               break;
             default:
@@ -42,6 +43,14 @@ export default function TabNavigator() {
         },
         tabBarActiveTintColor: theme.colors.primary,
         tabBarInactiveTintColor: theme.colors.textSecondary,
+        tabBarLabel: ({ children }) => {
+          let label = children;
+          if (children === 'HomeTab') label = 'Home';
+          if (children === 'CartTab') label = 'Cart';
+          if (children === 'AlertsTab') label = 'Alerts';
+          if (children === 'ProfileTab') label = 'Profile';
+          return label;
+        },
         tabBarStyle: {
           backgroundColor: theme.colors.surface,
           borderTopColor: theme.colors.border,
@@ -66,10 +75,10 @@ export default function TabNavigator() {
         },
       })}
     >
-      <Tab.Screen name="home" component={HomeScreen} />
-      <Tab.Screen name="carts" component={CartsScreen} />
-      <Tab.Screen name="alerts" component={AlertsScreen} />
-      <Tab.Screen name="profile" component={ProfileScreen} />
+      <Tab.Screen name="HomeTab" component={HomeNavigator} />
+      <Tab.Screen name="CartTab" component={CartsScreen} />
+      <Tab.Screen name="AlertsTab" component={AlertsScreen} />
+      <Tab.Screen name="ProfileTab" component={ProfileScreen} />
     </Tab.Navigator>
   );
 }

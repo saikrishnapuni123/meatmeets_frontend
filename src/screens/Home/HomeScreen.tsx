@@ -1,114 +1,197 @@
-import React, { useState } from 'react';
+// ─────────────────────────────────────────────
+// MeatMeets — Home Discovery Screen
+// Route: MainTabs/HomeTab/Home
+// ─────────────────────────────────────────────
+import React, { useState, useEffect } from 'react';
 import {
   View,
   ScrollView,
   TouchableOpacity,
+  StatusBar,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../../navigation/RootNavigator';
+
 import { useTheme } from '../../design-system/themes/ThemeContext';
 import { useApp } from '../../context/AppContext';
 import {
   Typography,
-  Input,
+  ProductCard,
+  ProductCardSkeleton,
+  SearchBar,
+  BannerCarousel,
+  EmptyState,
   Badge,
   Card,
-  Button,
 } from '../../design-system/components';
+import { HomeStackParamList } from '../../navigation/types';
 import { getStyles } from './HomeScreen.styles';
+import { palette } from '../../design-system/tokens/colors';
 
 const CATEGORIES = ['All', 'Beef', 'Poultry', 'Pork', 'Lamb'];
+
+interface Banner {
+  id: string;
+  title: string;
+  subtitle: string;
+  promo: string;
+  emoji: string;
+  color: string;
+  glow: string;
+  productId: string;
+}
 
 export default function HomeScreen() {
   const { theme } = useTheme();
   const styles = getStyles(theme);
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { products, cart, savedProducts, addToCart, toggleFavorite } = useApp();
+  const navigation = useNavigation<NativeStackNavigationProp<HomeStackParamList>>();
+  const { products, cart, savedProducts, addToCart, toggleFavorite, user } = useApp();
 
+  // ── States ────────────────────────────────────
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [isLoadingBanners, setIsLoadingBanners] = useState(true);
+  const [isLoadingProducts, setIsLoadingProducts] = useState(true);
 
-  const filteredProducts = products.filter((product) => {
-    const matchesCategory = selectedCategory === 'All' || product.category === selectedCategory;
-    const matchesSearch = product.name.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
-  });
+  // ── Mock Banners Database ─────────────────────
+  const banners: Banner[] = [
+    {
+      id: '1',
+      title: 'A5 Wagyu Ribeye',
+      subtitle: 'Premium imported Kagoshima beef',
+      promo: '20% OFF THIS SUNDAY',
+      emoji: '🥩',
+      color: palette.brand100,
+      glow: palette.brand400,
+      productId: '1',
+    },
+    {
+      id: '2',
+      title: 'Dry-Aged Tomahawk',
+      subtitle: 'USDA Prime dry-aged 45 days',
+      promo: 'LIMITED QUANTITY AVAILABLE',
+      emoji: '🍖',
+      color: palette.accent100,
+      glow: palette.accent400,
+      productId: '2',
+    },
+    {
+      id: '3',
+      title: 'Heritage Pork Chops',
+      subtitle: 'Berkshire breed thick cut chops',
+      promo: 'FRESH ARRIVAL TODAY',
+      emoji: '🥓',
+      color: palette.success100,
+      glow: palette.success500,
+      productId: '4',
+    },
+  ];
+
+  // ── Simulated Loading on mount ────────────────
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsLoadingBanners(false);
+      setIsLoadingProducts(false);
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const handleBannerPress = (banner: Banner) => {
+    navigation.navigate('ProductDetail', { productId: banner.productId });
+  };
+
+  // ── Helper cart count ─────────────────────────
+  const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+  // ── Filter products by category chip ──────────
+  const featuredProducts = products.filter(
+    (p) => p.rating >= 4.8 && (selectedCategory === 'All' || p.category === selectedCategory)
+  );
+
+  const allProducts = products.filter(
+    (p) => selectedCategory === 'All' || p.category === selectedCategory
+  );
+
+  // ── Navigation helpers ────────────────────────
+  const handleProductPress = (id: string) => {
+    navigation.navigate('ProductDetail', { productId: id });
+  };
+
+  const handleSeeAll = () => {
+    navigation.navigate('ProductListing', {
+      categoryId: selectedCategory !== 'All' ? selectedCategory : undefined,
+      categoryName: selectedCategory !== 'All' ? selectedCategory : 'All Products',
+    });
+  };
+
+  const handleSearchBarPress = () => {
+    navigation.navigate('SearchResults', { query: '' });
+  };
 
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      {/* Premium Header */}
+      <StatusBar barStyle="dark-content" backgroundColor={theme.colors.background} />
+
+      {/* Header bar */}
       <View style={[styles.header, { borderBottomColor: theme.colors.border }]}>
-        <View style={styles.headerLeft}>
-          <Typography variant="displayMedium" color="primary" style={{ letterSpacing: -0.5 }}>
-            MeatMeets
-          </Typography>
-          <View style={styles.locationContainer}>
-            <Ionicons name="location" size={14} color={theme.colors.accent} />
-            <Typography variant="bodySmall" color="textSecondary" style={{ marginLeft: 4 }}>
-              Deliver to:{' '}
-              <Typography variant="bodySmall" color="textPrimary" style={{ fontWeight: 'bold' }}>
-                Gourmet Kitchen v
-              </Typography>
-            </Typography>
-          </View>
+        <Typography variant="displayMedium" color="primary" style={styles.logoText}>
+          MeatMeets
+        </Typography>
+
+        <View style={styles.headerRight}>
+          {/* Notification Button */}
+          <TouchableOpacity style={[styles.iconBtn, { borderColor: theme.colors.border }]} activeOpacity={0.7}>
+            <Ionicons name="notifications-outline" size={20} color={theme.colors.textPrimary} />
+            <View style={[styles.notificationDot, { backgroundColor: theme.colors.primary }]} />
+          </TouchableOpacity>
+
+          {/* Cart Button */}
+          <TouchableOpacity
+            style={[styles.iconBtn, { borderColor: theme.colors.border }]}
+            activeOpacity={0.7}
+            onPress={() => navigation.getParent()?.navigate('CartTab')}
+          >
+            <Ionicons name="cart-outline" size={20} color={theme.colors.textPrimary} />
+            {cartItemCount > 0 && (
+              <View style={[styles.cartBadgeContainer, { backgroundColor: theme.colors.primary }]}>
+                <Typography style={styles.cartBadgeText}>{cartItemCount}</Typography>
+              </View>
+            )}
+          </TouchableOpacity>
         </View>
-        <TouchableOpacity
-          style={[
-            styles.notificationBtn,
-            { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
-          ]}
-        >
-          <Ionicons name="notifications-outline" size={22} color={theme.colors.textPrimary} />
-          <View style={[styles.notificationBadge, { backgroundColor: theme.colors.primary }]} />
-        </TouchableOpacity>
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        {/* Search Input Component */}
-        <Input
+        {/* User Greeting */}
+        <View style={styles.greetingContainer}>
+          <Typography variant="h2" color="textPrimary" style={styles.greetingTitle}>
+            Good Morning, {user?.name || 'Arjun'} 👋
+          </Typography>
+          <Typography variant="body" color="textSecondary" style={styles.greetingSubtitle}>
+            What would you like today?
+          </Typography>
+        </View>
+
+        {/* Tappable SearchBar */}
+        <SearchBar
+          editable={false}
+          onPress={handleSearchBarPress}
           placeholder="Search premium steaks, wagyu, poultry..."
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-          containerStyle={styles.searchContainer}
-          leftIcon={<Ionicons name="search-outline" size={20} color={theme.colors.textSecondary} />}
-          rightIcon={
-            searchQuery.length > 0 ? (
-              <Ionicons name="close-circle" size={18} color={theme.colors.textSecondary} />
-            ) : undefined
-          }
-          onRightIconPress={() => setSearchQuery('')}
+          style={styles.searchBarContainer}
         />
 
-        {/* Premium Promo Card */}
-        <Card
-          elevation="sm"
-          style={[styles.promoCard, { backgroundColor: theme.colors.primaryLight }]}
-        >
-          <View style={styles.promoTextContainer}>
-            <Typography variant="overline" color="primary">
-              WEEKEND BARBECUE
-            </Typography>
-            <Typography variant="h2" color="primaryDark" style={{ marginTop: 4 }}>
-              Premium Tomahawk
-            </Typography>
-            <Typography variant="bodySmall" color="primaryDark" style={{ marginTop: 2, marginBottom: 12 }}>
-              Get 20% OFF this Sunday
-            </Typography>
-            <Button
-              title="Claim Offer"
-              onPress={() => navigation.navigate('ProductDetails', { productId: '2' })}
-              style={[styles.promoBtn, { backgroundColor: theme.colors.primary }]}
-              textStyle={{ fontSize: 13 }}
-            />
-          </View>
-          <Typography style={styles.promoEmoji}>🔥</Typography>
-        </Card>
+        {/* Banner Carousel */}
+        <View style={styles.carouselContainer}>
+          {isLoadingBanners ? (
+            <View style={styles.skeletonBanner} />
+          ) : (
+            <BannerCarousel banners={banners} onBannerPress={handleBannerPress} />
+          )}
+        </View>
 
-        {/* Category Selector */}
+        {/* Shop By Category Section */}
         <View style={styles.sectionHeader}>
-          <Typography variant="h3">Categories</Typography>
+          <Typography style={styles.sectionTitle}>Shop by Category</Typography>
         </View>
         <ScrollView
           horizontal
@@ -131,10 +214,12 @@ export default function HomeScreen() {
               >
                 <Typography
                   variant="bodySmall"
-                  style={{
-                    color: isActive ? theme.colors.onPrimary : theme.colors.textSecondary,
-                    fontWeight: isActive ? '600' : '400',
-                  }}
+                  style={[
+                    styles.categoryText,
+                    {
+                      color: isActive ? theme.colors.onPrimary : theme.colors.textSecondary,
+                    },
+                  ]}
                 >
                   {cat}
                 </Typography>
@@ -145,86 +230,76 @@ export default function HomeScreen() {
 
         {/* Featured Products */}
         <View style={styles.sectionHeader}>
-          <Typography variant="h3">Featured Selection</Typography>
-          <Typography variant="bodySmall" color="primary" style={{ fontWeight: '600' }}>
-            See All
-          </Typography>
+          <Typography style={styles.sectionTitle}>Featured Products</Typography>
+          <TouchableOpacity onPress={handleSeeAll} activeOpacity={0.7}>
+            <Typography variant="bodySmall" color="primary" style={styles.seeAllText}>
+              See all
+            </Typography>
+          </TouchableOpacity>
         </View>
 
-        {filteredProducts.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Typography style={{ fontSize: 40 }}>🥩</Typography>
-            <Typography variant="body" color="textSecondary" style={{ marginTop: 12, textAlign: 'center' }}>
-              No products found matching your search.
-            </Typography>
+        {isLoadingProducts ? (
+          <View style={styles.gridContainer}>
+            {[1, 2, 3, 4].map((i) => (
+              <ProductCardSkeleton key={i} />
+            ))}
           </View>
+        ) : featuredProducts.length === 0 ? (
+          <EmptyState
+            emoji="🥩"
+            title="No featured products found"
+            subtitle="Try changing the category filter above"
+          />
         ) : (
           <View style={styles.gridContainer}>
-            {filteredProducts.map((product) => {
+            {featuredProducts.slice(0, 4).map((product) => {
               const isFavorited = savedProducts.includes(product.id);
-              const cartItem = cart.find((item) => item.product.id === product.id);
-              const isAdded = !!cartItem;
+              const isAdded = cart.some((item) => item.product.id === product.id);
 
               return (
-                <Card
+                <ProductCard
                   key={product.id}
-                  onPress={() => navigation.navigate('ProductDetails', { productId: product.id })}
-                  style={styles.productCard}
-                  elevation="xs"
-                >
-                  {/* Badges and Heart Icon */}
-                  <View style={styles.cardHeader}>
-                    <Badge label={product.badge} />
-                    <TouchableOpacity
-                      onPress={() => toggleFavorite(product.id)}
-                      style={[styles.heartBtn, { backgroundColor: theme.colors.surfaceAlt }]}
-                    >
-                      <Ionicons
-                        name={isFavorited ? 'heart' : 'heart-outline'}
-                        size={16}
-                        color={isFavorited ? theme.colors.primary : theme.colors.textSecondary}
-                      />
-                    </TouchableOpacity>
-                  </View>
+                  product={product}
+                  isFavorited={isFavorited}
+                  isAddedToCart={isAdded}
+                  onPress={() => handleProductPress(product.id)}
+                  onFavoritePress={() => toggleFavorite(product.id)}
+                  onAddPress={() => addToCart(product, 1)}
+                />
+              );
+            })}
+          </View>
+        )}
 
-                  <Typography style={styles.productEmoji}>{product.icon}</Typography>
+        {/* All Products */}
+        <View style={styles.sectionHeader}>
+          <Typography style={styles.sectionTitle}>All Products</Typography>
+        </View>
 
-                  <View style={styles.productDetails}>
-                    <Typography variant="body" style={{ fontWeight: 'bold' }} numberOfLines={1}>
-                      {product.name}
-                    </Typography>
-                    <Typography variant="caption" color="textSecondary" style={{ marginTop: 2 }}>
-                      {product.weight}
-                    </Typography>
+        {isLoadingProducts ? (
+          <View style={styles.gridContainer}>
+            {[1, 2, 3, 4].map((i) => (
+              <ProductCardSkeleton key={i} />
+            ))}
+          </View>
+        ) : allProducts.length === 0 ? (
+          <EmptyState emoji="🍖" title="No products found" />
+        ) : (
+          <View style={styles.gridContainer}>
+            {allProducts.map((product) => {
+              const isFavorited = savedProducts.includes(product.id);
+              const isAdded = cart.some((item) => item.product.id === product.id);
 
-                    <View style={styles.ratingRow}>
-                      <Ionicons name="star" size={14} color={theme.colors.rating} />
-                      <Typography variant="caption" color="textPrimary" style={{ fontWeight: '600' }}>
-                        {' '}
-                        {product.rating}
-                      </Typography>
-                    </View>
-
-                    <View style={styles.priceRow}>
-                      <Typography variant="price">${product.price.toFixed(2)}</Typography>
-                      <TouchableOpacity
-                        onPress={() => addToCart(product, 1)}
-                        style={[
-                          styles.addBtn,
-                          {
-                            backgroundColor: isAdded ? theme.colors.success : theme.colors.primary,
-                          },
-                        ]}
-                      >
-                        <Ionicons
-                          name={isAdded ? 'checkmark' : 'add'}
-                          size={18}
-                          color={theme.colors.onPrimary}
-                        />
-                      </TouchableOpacity>
-                    </View>
-                  </View>
-                </Card>
+              return (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  isFavorited={isFavorited}
+                  isAddedToCart={isAdded}
+                  onPress={() => handleProductPress(product.id)}
+                  onFavoritePress={() => toggleFavorite(product.id)}
+                  onAddPress={() => addToCart(product, 1)}
+                />
               );
             })}
           </View>

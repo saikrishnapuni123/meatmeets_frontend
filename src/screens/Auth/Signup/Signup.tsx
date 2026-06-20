@@ -11,6 +11,7 @@ import {
   Platform,
   ScrollView,
   StatusBar,
+  Text,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -193,14 +194,12 @@ export default function SignupScreen() {
           <View style={styles.footer}>
             <Typography variant="body" color="textSecondary" align="center">
               Already have an account?{' '}
-              <Typography
-                variant="body"
-                color="primary"
-                style={styles.loginBold}
+              <Text
+                style={[styles.loginBold, { color: palette.brand500 }]}
                 onPress={handleLoginRedirect}
               >
                 Login
-              </Typography>
+              </Text>
             </Typography>
           </View>
         </ScrollView>

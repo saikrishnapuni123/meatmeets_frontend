@@ -11,6 +11,7 @@ import {
   Platform,
   ScrollView,
   StatusBar,
+  Text,
 } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -107,7 +108,7 @@ export default function ResetPasswordScreen() {
 
               <View style={styles.tokenBadge}>
                 <Typography variant="caption" color="textSecondary">
-                  Token: <Typography variant="caption" color="primary" style={styles.tokenText}>{token}</Typography>
+                  Token: <Text style={[styles.tokenText, { color: palette.brand500 }]}>{token}</Text>
                 </Typography>
               </View>
 

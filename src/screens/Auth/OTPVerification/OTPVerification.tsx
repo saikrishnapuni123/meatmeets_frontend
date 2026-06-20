@@ -2,7 +2,7 @@
 // MeatMeets — OTP Verification Screen
 // Route: AuthStack/OTPVerification
 // ─────────────────────────────────────────────
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   TouchableOpacity,
@@ -10,16 +10,15 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  TextInput,
-  Animated,
   StatusBar,
+  Text,
 } from 'react-native';
 import { useNavigation, useRoute, RouteProp, CommonActions } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 
 import { palette } from '../../../design-system/tokens/colors';
-import { Typography, Button } from '../../../design-system/components';
+import { Typography, Button, OTPInput } from '../../../design-system/components';
 import { AuthStackParamList } from '../../../navigation/types';
 import { styles } from './OTPVerification.styles';
 
@@ -32,16 +31,10 @@ export default function OTPVerificationScreen() {
   const { phone } = route.params;
 
   // ── States ────────────────────────────────────
-  const [otp, setOtp] = useState<string[]>(Array(6).fill(''));
+  const [otp, setOtp] = useState('');
   const [countdown, setCountdown] = useState(45);
   const [isVerifying, setIsVerifying] = useState(false);
   const [error, setError] = useState('');
-
-  // ── Shake Animation Ref ───────────────────────
-  const shakeOffset = useRef(new Animated.Value(0)).current;
-
-  // ── Input Focus Refs ──────────────────────────
-  const inputRefs = useRef<Array<TextInput | null>>(Array(6).fill(null));
 
   // ── Countdown Timer Effect ────────────────────
   useEffect(() => {
@@ -51,61 +44,6 @@ export default function OTPVerificationScreen() {
     }, 1000);
     return () => clearInterval(interval);
   }, [countdown]);
-
-  // ── Auto-focus first input on mount ───────────
-  useEffect(() => {
-    setTimeout(() => {
-      inputRefs.current[0]?.focus();
-    }, 300);
-  }, []);
-
-  // ── Trigger Shake Animation ──────────────────
-  const triggerShake = () => {
-    Animated.sequence([
-      Animated.timing(shakeOffset, { toValue: 10, duration: 80, useNativeDriver: true }),
-      Animated.timing(shakeOffset, { toValue: -10, duration: 80, useNativeDriver: true }),
-      Animated.timing(shakeOffset, { toValue: 8, duration: 80, useNativeDriver: true }),
-      Animated.timing(shakeOffset, { toValue: -8, duration: 80, useNativeDriver: true }),
-      Animated.timing(shakeOffset, { toValue: 5, duration: 80, useNativeDriver: true }),
-      Animated.timing(shakeOffset, { toValue: 0, duration: 80, useNativeDriver: true }),
-    ]).start();
-  };
-
-  // ── Handle Input Change ───────────────────────
-  const handleInputChange = (text: string, index: number) => {
-    const cleanText = text.replace(/[^0-9]/g, '');
-    if (!cleanText) return;
-
-    const newOtp = [...otp];
-    newOtp[index] = cleanText.substring(cleanText.length - 1);
-    setOtp(newOtp);
-    setError('');
-
-    if (index < 5) {
-      inputRefs.current[index + 1]?.focus();
-    } else {
-      const fullOtp = [...newOtp].join('');
-      if (fullOtp.length === 6) {
-        verifyOtpCode(fullOtp);
-      }
-    }
-  };
-
-  // ── Handle Backspace key ──────────────────────
-  const handleKeyPress = (e: any, index: number) => {
-    if (e.nativeEvent.key === 'Backspace') {
-      const newOtp = [...otp];
-      if (newOtp[index] === '' && index > 0) {
-        newOtp[index - 1] = '';
-        setOtp(newOtp);
-        inputRefs.current[index - 1]?.focus();
-      } else {
-        newOtp[index] = '';
-        setOtp(newOtp);
-      }
-      setError('');
-    }
-  };
 
   // ── Verify OTP Code (Mock API Call) ────────────
   const verifyOtpCode = (code: string) => {
@@ -124,9 +62,7 @@ export default function OTPVerificationScreen() {
       } else {
         setIsVerifying(false);
         setError('Incorrect OTP. Try entering 123456 for testing.');
-        triggerShake();
-        setOtp(Array(6).fill(''));
-        inputRefs.current[0]?.focus();
+        setOtp(''); // clear
       }
     }, 1500);
   };
@@ -134,9 +70,8 @@ export default function OTPVerificationScreen() {
   // ── Resend OTP Code (Mock API Call) ────────────
   const handleResendOtp = () => {
     setCountdown(45);
-    setOtp(Array(6).fill(''));
+    setOtp('');
     setError('');
-    inputRefs.current[0]?.focus();
     alert('A new OTP has been sent to ' + phone);
   };
 
@@ -178,45 +113,18 @@ export default function OTPVerificationScreen() {
           </View>
 
           <View style={styles.testHintBox}>
-            <Typography variant="caption" color="primary" style={styles.testHintText}>
-              💡 Testing Hint: Enter <Typography variant="caption" color="primary" style={styles.boldText}>123456</Typography> to verify successfully. Any other code will trigger error styling and shake animations.
-            </Typography>
+            <Typography variant="caption" color="primary" style={styles.testHintText}>💡 Testing Hint: Enter <Text style={styles.boldText}>123456</Text> to verify successfully. Any other code will trigger error styling and shake animations.</Typography>
           </View>
 
-          <Animated.View
-            style={[
-              styles.otpContainer,
-              { transform: [{ translateX: shakeOffset }] },
-            ]}
-          >
-            {otp.map((digit, index) => (
-              <TextInput
-                key={index}
-                ref={(ref) => {
-                  inputRefs.current[index] = ref;
-                }}
-                style={[
-                  styles.otpInputBox,
-                  {
-                    borderColor: error
-                      ? palette.error500
-                      : digit
-                      ? palette.brand500
-                      : palette.neutral300,
-                    backgroundColor: error ? palette.error100 : palette.white,
-                  },
-                ]}
-                keyboardType="number-pad"
-                maxLength={1}
-                value={digit}
-                onChangeText={(text) => handleInputChange(text, index)}
-                onKeyPress={(e) => handleKeyPress(e, index)}
-                selectTextOnFocus
-                editable={!isVerifying}
-                textAlign="center"
-              />
-            ))}
-          </Animated.View>
+          {/* Using Central Reusable OTPInput component */}
+          <OTPInput
+            length={6}
+            value={otp}
+            onChange={setOtp}
+            onComplete={verifyOtpCode}
+            isError={!!error}
+            autoFocus={true}
+          />
 
           {error ? (
             <Typography variant="caption" color="error" align="center" style={styles.errorText}>
@@ -226,12 +134,7 @@ export default function OTPVerificationScreen() {
 
           <View style={styles.timerContainer}>
             {countdown > 0 ? (
-              <Typography variant="bodySmall" color="textSecondary">
-                Resend OTP in{' '}
-                <Typography variant="bodySmall" color="textPrimary" style={styles.timerBold}>
-                  {formattedTime()}
-                </Typography>
-              </Typography>
+              <Typography variant="bodySmall" color="textSecondary">Resend OTP in <Text style={[styles.timerBold, { color: palette.neutral900 }]}>{formattedTime()}</Text></Typography>
             ) : (
               <TouchableOpacity onPress={handleResendOtp} activeOpacity={0.7} style={styles.resendBtn}>
                 <Typography variant="bodySmall" color="primary" style={styles.resendText}>
@@ -243,9 +146,9 @@ export default function OTPVerificationScreen() {
 
           <Button
             title="Verify & Proceed"
-            onPress={() => verifyOtpCode(otp.join(''))}
+            onPress={() => verifyOtpCode(otp)}
             loading={isVerifying}
-            disabled={isVerifying || otp.join('').length < 6}
+            disabled={isVerifying || otp.length < 6}
             style={styles.verifyButton}
           />
         </ScrollView>

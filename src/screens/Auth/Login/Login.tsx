@@ -11,6 +11,7 @@ import {
   Platform,
   ScrollView,
   StatusBar,
+  Text,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -130,9 +131,9 @@ export default function LoginScreen() {
             <TouchableOpacity onPress={handleForgotRedirect} style={styles.forgotLink}>
               <Typography variant="bodySmall" color="textSecondary" align="center">
                 Need admin password recovery?{' '}
-                <Typography variant="bodySmall" color="primary">
+                <Text style={{ color: palette.brand500, fontFamily: 'Inter_700Bold' }}>
                   Click here
-                </Typography>
+                </Text>
               </Typography>
             </TouchableOpacity>
           </View>
@@ -160,14 +161,12 @@ export default function LoginScreen() {
           <View style={styles.footer}>
             <Typography variant="body" color="textSecondary" align="center">
               New here?{' '}
-              <Typography
-                variant="body"
-                color="primary"
-                style={styles.signupBold}
+              <Text
+                style={[styles.signupBold, { color: palette.brand500 }]}
                 onPress={handleSignupRedirect}
               >
                 Create Account
-              </Typography>
+              </Text>
             </Typography>
           </View>
         </ScrollView>

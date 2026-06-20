@@ -4,6 +4,7 @@ import { inset, gap, screenPadding } from '../../design-system/tokens/spacing';
 import { borderRadius, borderWidth } from '../../design-system/tokens/shape';
 
 const { width } = Dimensions.get('window');
+const CAROUSEL_WIDTH = width - screenPadding.horizontal * 2;
 
 export const getStyles = (theme: AppTheme) =>
   StyleSheet.create({
@@ -15,79 +16,150 @@ export const getStyles = (theme: AppTheme) =>
       alignItems: 'center',
       justifyContent: 'space-between',
       paddingHorizontal: screenPadding.horizontal,
-      paddingTop: 60,
-      paddingBottom: inset.base,
+      paddingTop: 54,
+      paddingBottom: inset.md,
       borderBottomWidth: borderWidth.thin,
     },
-    headerLeft: {
-      flex: 1,
+    logoText: {
+      fontFamily: 'Inter_900Black',
+      fontSize: 24,
+      letterSpacing: -0.8,
     },
-    locationContainer: {
+    headerRight: {
       flexDirection: 'row',
       alignItems: 'center',
-      marginTop: 2,
+      gap: 12,
     },
-    notificationBtn: {
-      width: 44,
-      height: 44,
+    iconBtn: {
+      width: 40,
+      height: 40,
       borderRadius: borderRadius.full,
       borderWidth: borderWidth.thin,
       alignItems: 'center',
       justifyContent: 'center',
       position: 'relative',
     },
-    notificationBadge: {
+    notificationDot: {
       position: 'absolute',
       top: 10,
-      right: 12,
-      width: 8,
-      height: 8,
+      right: 11,
+      width: 7,
+      height: 7,
       borderRadius: borderRadius.full,
     },
+    cartBadgeContainer: {
+      position: 'absolute',
+      top: -4,
+      right: -4,
+      borderRadius: borderRadius.full,
+      minWidth: 16,
+      height: 16,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: 3,
+    },
+    cartBadgeText: {
+      fontSize: 9,
+      fontFamily: 'Inter_700Bold',
+      color: '#FFFFFF',
+    },
     scrollContent: {
-      paddingBottom: 100,
+      paddingBottom: 110,
     },
-    searchContainer: {
+    greetingContainer: {
+      paddingHorizontal: screenPadding.horizontal,
+      marginTop: inset.lg,
+      marginBottom: inset.xs,
+    },
+    greetingTitle: {
+      fontFamily: 'Inter_800ExtraBold',
+      fontSize: 22,
+    },
+    greetingSubtitle: {
+      marginTop: 2,
+    },
+    searchBarContainer: {
       marginHorizontal: screenPadding.horizontal,
-      marginVertical: inset.lg,
+      marginVertical: inset.md,
     },
-    searchIcon: {
-      marginRight: gap.sm,
+    searchBarTappable: {
+      height: 46,
+      borderRadius: borderRadius.md,
+      borderWidth: borderWidth.thin,
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: inset.md,
     },
-    promoCard: {
-      marginHorizontal: screenPadding.horizontal,
+    searchPlaceholder: {
+      marginLeft: gap.sm,
+    },
+    carouselContainer: {
+      marginVertical: inset.md,
+      position: 'relative',
+    },
+    bannerSlide: {
+      width: CAROUSEL_WIDTH,
+      height: 140,
       borderRadius: borderRadius.lg,
       padding: inset.lg,
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      position: 'relative',
       overflow: 'hidden',
+      marginHorizontal: screenPadding.horizontal,
     },
-    promoTextContainer: {
+    bannerGlow: {
+      position: 'absolute',
+      width: 160,
+      height: 160,
+      borderRadius: 80,
+      right: -40,
+      bottom: -40,
+      opacity: 0.25,
+    },
+    bannerTextContainer: {
       flex: 1,
       zIndex: 2,
     },
-    promoBtn: {
-      alignSelf: 'flex-start',
-      paddingHorizontal: inset.base,
-      paddingVertical: inset.sm,
-      borderRadius: borderRadius.sm,
+    bannerTitle: {
+      fontFamily: 'Inter_800ExtraBold',
+      marginTop: 4,
     },
-    promoEmoji: {
-      fontSize: 70,
-      opacity: 0.8,
-      position: 'absolute',
-      right: 16,
-      bottom: -10,
+    bannerBtn: {
+      alignSelf: 'flex-start',
+      paddingHorizontal: inset.md,
+      paddingVertical: inset.sm - 2,
+      borderRadius: borderRadius.xs,
+      marginTop: inset.md,
+    },
+    bannerEmoji: {
+      fontSize: 64,
+      zIndex: 2,
+    },
+    carouselIndicator: {
+      flexDirection: 'row',
+      justifyContent: 'center',
+      gap: 6,
+      marginTop: inset.xs,
+    },
+    indicatorDot: {
+      height: 6,
+      borderRadius: 3,
     },
     sectionHeader: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
       marginHorizontal: screenPadding.horizontal,
-      marginTop: inset['2xl'],
+      marginTop: inset.xl,
       marginBottom: inset.md,
+    },
+    sectionTitle: {
+      fontFamily: 'Inter_800ExtraBold',
+      fontSize: 18,
+    },
+    seeAllText: {
+      fontFamily: 'Inter_700Bold',
     },
     categoriesContainer: {
       paddingLeft: screenPadding.horizontal,
@@ -99,6 +171,9 @@ export const getStyles = (theme: AppTheme) =>
       borderRadius: borderRadius.full,
       borderWidth: borderWidth.thin,
       marginRight: gap.md,
+    },
+    categoryText: {
+      fontFamily: 'Inter_600SemiBold',
     },
     gridContainer: {
       flexDirection: 'row',
@@ -134,10 +209,17 @@ export const getStyles = (theme: AppTheme) =>
     productDetails: {
       marginTop: inset.xs,
     },
+    productName: {
+      fontFamily: 'Inter_700Bold',
+    },
     ratingRow: {
       flexDirection: 'row',
       alignItems: 'center',
       marginTop: 4,
+    },
+    ratingText: {
+      fontFamily: 'Inter_600SemiBold',
+      marginLeft: 2,
     },
     priceRow: {
       flexDirection: 'row',
@@ -152,10 +234,68 @@ export const getStyles = (theme: AppTheme) =>
       alignItems: 'center',
       justifyContent: 'center',
     },
-    emptyState: {
+    // Skeleton styles
+    skeletonCard: {
+      width: (width - screenPadding.horizontal * 2 - gap.base) / 2,
+      height: 190,
+      borderRadius: borderRadius.md,
+      backgroundColor: '#EAE5DF',
+      marginBottom: gap.base,
+      padding: inset.md,
+      justifyContent: 'space-between',
+    },
+    skeletonLineShort: {
+      height: 14,
+      borderRadius: 4,
+      backgroundColor: '#CEC4BB',
+      width: '40%',
+    },
+    skeletonLineLong: {
+      height: 16,
+      borderRadius: 4,
+      backgroundColor: '#CEC4BB',
+      width: '80%',
+      marginTop: inset.sm,
+    },
+    skeletonEmoji: {
+      height: 50,
+      borderRadius: 25,
+      backgroundColor: '#CEC4BB',
+      width: 50,
+      alignSelf: 'center',
+      marginVertical: inset.md,
+    },
+    skeletonFooter: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
       alignItems: 'center',
+    },
+    skeletonCircle: {
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      backgroundColor: '#CEC4BB',
+    },
+    skeletonBanner: {
+      width: CAROUSEL_WIDTH,
+      height: 140,
+      borderRadius: borderRadius.lg,
+      backgroundColor: '#EAE5DF',
+      marginHorizontal: screenPadding.horizontal,
+    },
+    emptyStateContainer: {
+      alignItems: 'center',
+      justifyContent: 'center',
       marginTop: inset['2xl'],
       paddingHorizontal: screenPadding.horizontal,
       width: '100%',
+    },
+    emptyEmoji: {
+      fontSize: 48,
+      marginBottom: inset.md,
+    },
+    emptySubtitle: {
+      textAlign: 'center',
+      marginTop: 4,
     },
   });
