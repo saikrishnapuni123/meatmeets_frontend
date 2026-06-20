@@ -8,7 +8,7 @@ export type AuthStackParamList = {
   Onboarding: undefined;
   Login: undefined;
   Signup: undefined;
-  OTPVerification: { phone?: string; email?: string };
+  OTPVerification: { phone: string; isSignup?: boolean; name?: string; email?: string };
   ForgotPassword: undefined;
   ResetPassword: { token: string };
 };
