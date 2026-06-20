@@ -10,10 +10,9 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
   const toggleTheme = () => setIsDark(prev => !prev);
 
   return (
-    <ThemeContext.Provider value= {{ theme, toggleTheme }
-}>
-  { children }
-  </ThemeContext.Provider>
+    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+      {children}
+    </ThemeContext.Provider>
   );
 };
 
