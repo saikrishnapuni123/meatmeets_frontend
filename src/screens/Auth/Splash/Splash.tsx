@@ -30,10 +30,10 @@ export default function SplashScreen() {
   const navigation = useNavigation<SplashNavProp>();
 
   // ── Animation refs ──────────────────────────
-  const titleOpacity  = useRef(new Animated.Value(0)).current;
-  const titleY        = useRef(new Animated.Value(18)).current;
+  const titleOpacity = useRef(new Animated.Value(0)).current;
+  const titleY = useRef(new Animated.Value(18)).current;
   const taglineOpacity = useRef(new Animated.Value(0)).current;
-  const taglineY      = useRef(new Animated.Value(12)).current;
+  const taglineY = useRef(new Animated.Value(12)).current;
   const spinnerOpacity = useRef(new Animated.Value(0)).current;
 
   // ── Route decision ──────────────────────────
@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
   },
   brandName: {
     fontFamily: fontFamily.bold,
-    fontSize: fontSize['4xl'],     // 36px — large & confident
+    fontSize: fontSize.display,    // 40px — large & confident
     color: palette.white,
     letterSpacing: letterSpacing.tight,
     marginBottom: 10,
