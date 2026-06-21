@@ -127,13 +127,13 @@ export const textStyles = {
         fontFamily: fontFamily.semiBold,
         fontSize: fontSize.base,
         lineHeight: fontSize.base * lineHeight.tight,
-        letterSpacing: letterSpacing.wide,
+        letterSpacing: letterSpacing.normal,
     },
     buttonSm: {
         fontFamily: fontFamily.semiBold,
         fontSize: fontSize.sm,
         lineHeight: fontSize.sm * lineHeight.tight,
-        letterSpacing: letterSpacing.wide,
+        letterSpacing: letterSpacing.normal,
     },
     price: {
         fontFamily: fontFamily.bold,

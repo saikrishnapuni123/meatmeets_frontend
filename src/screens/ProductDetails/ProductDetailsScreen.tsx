@@ -198,20 +198,12 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
           {/* Category & Freshness Badges */}
           <View style={styles.badgeRow}>
             <Badge label={product.category} variant="neutral" />
-            <View style={[styles.freshnessTag, { backgroundColor: theme.colors.successLight, borderColor: theme.colors.success }]}>
-              <Typography style={[styles.freshnessText, { color: theme.colors.success }]}>
-                FARM FRESH
-              </Typography>
-            </View>
-            <View style={[styles.freshnessTag, { backgroundColor: theme.colors.infoLight, borderColor: theme.colors.info }]}>
-              <Typography style={[styles.freshnessText, { color: theme.colors.info }]}>
-                NO PRESERVATIVES
-              </Typography>
-            </View>
+            <Badge label="FARM FRESH" variant="success" />
+            <Badge label="NO PRESERVATIVES" variant="info" />
           </View>
 
           {/* Title & Reviews */}
-          <Typography variant="h1" color="textPrimary" style={styles.productTitle}>
+          <Typography variant="h2" color="textPrimary" style={styles.productTitle}>
             {product.name}
           </Typography>
 

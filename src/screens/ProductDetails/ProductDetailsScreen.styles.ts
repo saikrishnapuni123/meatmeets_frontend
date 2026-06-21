@@ -77,18 +77,9 @@ export const getStyles = (theme: AppTheme) =>
     badgeRow: {
       flexDirection: 'row',
       flexWrap: 'wrap',
+      alignItems: 'center',
       gap: 6,
       marginBottom: inset.xs,
-    },
-    freshnessTag: {
-      borderRadius: borderRadius.sm,
-      paddingHorizontal: 8,
-      paddingVertical: 3,
-      borderWidth: borderWidth.thin,
-    },
-    freshnessText: {
-      fontSize: 10,
-      fontFamily: 'Inter_700Bold',
     },
     productTitle: {
       fontFamily: 'Inter_800ExtraBold',
