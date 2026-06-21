@@ -19,14 +19,7 @@ export const styles = StyleSheet.create({
     paddingBottom: spacing[6],
   },
   backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: palette.white,
-    alignItems: 'center',
-    justifyContent: 'center',
     marginBottom: spacing[6],
-    ...shadows.sm,
   },
   innerContent: {
     flex: 1,

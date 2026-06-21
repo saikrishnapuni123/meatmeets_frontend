@@ -17,7 +17,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 
 import { palette } from '../../../design-system/tokens/colors';
-import { Typography, Input, Button } from '../../../design-system/components';
+import { Typography, Input, Button, IconButton } from '../../../design-system/components';
 import { AuthStackParamList } from '../../../navigation/types';
 import { styles } from './ForgotPassword.styles';
 
@@ -63,13 +63,11 @@ export default function ForgotPasswordScreen() {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          <TouchableOpacity
-            style={styles.backButton}
+          <IconButton
+            icon={<Ionicons name="arrow-back" size={20} color={palette.neutral800} />}
             onPress={handleBackToLogin}
-            activeOpacity={0.7}
-          >
-            <Ionicons name="arrow-back" size={24} color={palette.neutral800} />
-          </TouchableOpacity>
+            style={styles.backButton}
+          />
 
           {!isSent ? (
             <View style={styles.innerContent}>

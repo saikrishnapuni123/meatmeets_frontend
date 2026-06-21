@@ -18,7 +18,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 
 import { palette } from '../../../design-system/tokens/colors';
-import { Typography, Button, OTPInput, ConfirmDialog } from '../../../design-system/components';
+import { Typography, Button, OTPInput, ConfirmDialog, IconButton } from '../../../design-system/components';
 import { AuthStackParamList } from '../../../navigation/types';
 import { useApp } from '../../../context/AppContext';
 import { styles } from './OTPVerification.styles';
@@ -92,13 +92,11 @@ export default function OTPVerificationScreen() {
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
         >
-          <TouchableOpacity
-            style={styles.backButton}
+          <IconButton
+            icon={<Ionicons name="arrow-back" size={20} color={palette.neutral800} />}
             onPress={() => navigation.goBack()}
-            activeOpacity={0.7}
-          >
-            <Ionicons name="arrow-back" size={24} color={palette.neutral800} />
-          </TouchableOpacity>
+            style={styles.backButton}
+          />
 
           <View style={styles.header}>
             <Typography variant="h1" style={styles.title}>

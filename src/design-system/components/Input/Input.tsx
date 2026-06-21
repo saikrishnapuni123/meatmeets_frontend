@@ -3,6 +3,7 @@ import { View, TextInput, TextInputProps, StyleSheet, ViewStyle, TouchableOpacit
 import { useTheme } from '../../themes/ThemeContext';
 import { borderRadius, borderWidth } from '../../tokens/shape';
 import { spacing } from '../../tokens/spacing';
+import { fontFamily } from '../../tokens/typography';
 
 export interface InputProps extends TextInputProps {
   leftIcon?: React.ReactNode;
@@ -89,6 +90,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: '100%',
     fontSize: 15,
+    fontFamily: fontFamily.regular,
     paddingVertical: 0,
   },
 });

@@ -2,6 +2,7 @@ import React, { useRef, useEffect, useState } from 'react';
 import { View, TextInput, StyleSheet, Animated } from 'react-native';
 import { palette } from '../../tokens/colors';
 import { borderRadius } from '../../tokens/shape';
+import { fontFamily } from '../../tokens/typography';
 
 export interface OTPInputProps {
   length?: number;
@@ -141,7 +142,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.md,
     borderWidth: 1.5,
     fontSize: 22,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
     color: palette.neutral900,
     elevation: 2,
     shadowColor: '#1C1410',
