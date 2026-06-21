@@ -1,0 +1,376 @@
+import React, { useState } from 'react';
+import {
+  View,
+  ScrollView,
+  Switch,
+  StyleSheet,
+  TouchableOpacity,
+  ActivityIndicator,
+  Alert,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { ProfileStackParamList } from '../../navigation/types';
+import { useTheme } from '../../design-system/themes/ThemeContext';
+import { useApp } from '../../context/AppContext';
+import {
+  Typography,
+  Input,
+  Button,
+  TrackingMap,
+} from '../../design-system/components';
+import { spacing, inset, screenPadding, gap } from '../../design-system/tokens/spacing';
+import { borderRadius, borderWidth } from '../../design-system/tokens/shape';
+
+export default function AddAddressScreen() {
+  const { theme } = useTheme();
+  const navigation = useNavigation<NativeStackNavigationProp<ProfileStackParamList>>();
+  const { addAddress } = useApp();
+
+  const [label, setLabel] = useState<'Home' | 'Work' | 'Other'>('Home');
+  const [recipientName, setRecipientName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [addressLine1, setAddressLine1] = useState('');
+  const [addressLine2, setAddressLine2] = useState('');
+  const [pincode, setPincode] = useState('');
+  const [city, setCity] = useState('');
+  const [state, setState] = useState('');
+  const [isDefault, setIsDefault] = useState(false);
+
+  const [pincodeLoading, setPincodeLoading] = useState(false);
+  const [pincodeError, setPincodeError] = useState('');
+  const [pincodeSuccess, setPincodeSuccess] = useState('');
+
+  const fetchPincodeDetails = async (pin: string) => {
+    if (pin.length !== 6) return;
+    setPincodeLoading(true);
+    setPincodeError('');
+    setPincodeSuccess('');
+    try {
+      const res = await fetch(`https://api.postalpincode.in/pincode/${pin}`);
+      const data = await res.json();
+      if (data && data[0] && data[0].Status === 'Success') {
+        const postOffice = data[0].PostOffice[0];
+        setCity(postOffice.District);
+        setState(postOffice.State);
+        setPincodeSuccess(`Valid Pincode: ${postOffice.District}, ${postOffice.State}`);
+      } else {
+        setPincodeError('Invalid pincode. Please check and try again.');
+      }
+    } catch (e) {
+      setPincodeError('Could not fetch pincode details.');
+    } finally {
+      setPincodeLoading(false);
+    }
+  };
+
+  const handlePincodeChange = (text: string) => {
+    const cleaned = text.replace(/[^0-9]/g, '').slice(0, 6);
+    setPincode(cleaned);
+    if (cleaned.length === 6) {
+      fetchPincodeDetails(cleaned);
+    }
+  };
+
+  const handleSave = () => {
+    if (!recipientName || !phone || !addressLine1 || !pincode || !city || !state) {
+      Alert.alert('Error', 'Please fill in all required fields.');
+      return;
+    }
+
+    addAddress({
+      label,
+      recipientName,
+      phone,
+      addressLine1,
+      addressLine2: addressLine2 || undefined,
+      pincode,
+      city,
+      state,
+      isDefault,
+    });
+
+    Alert.alert('Success', 'Address added successfully!', [
+      { text: 'OK', onPress: () => navigation.goBack() }
+    ]);
+  };
+
+  const isFormValid = recipientName.trim() && phone.trim() && addressLine1.trim() && pincode.length === 6 && city.trim() && state.trim();
+
+  return (
+    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+      {/* Header */}
+      <View style={[styles.header, { borderBottomColor: theme.colors.border }]}>
+        <TouchableOpacity
+          activeOpacity={0.7}
+          onPress={() => navigation.goBack()}
+          style={styles.backButton}
+        >
+          <Ionicons name="chevron-back" size={24} color={theme.colors.textPrimary} />
+        </TouchableOpacity>
+        <Typography variant="h2" style={styles.headerTitle}>
+          Add New Address
+        </Typography>
+        <View style={{ width: 24 }} />
+      </View>
+
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
+        {/* Label Picker */}
+        <View style={styles.formGroup}>
+          <Typography variant="bodySmall" color="textSecondary" style={styles.inputLabel}>
+            Address Label
+          </Typography>
+          <View style={styles.chipRow}>
+            {(['Home', 'Work', 'Other'] as const).map((item) => {
+              const isSelected = label === item;
+              return (
+                <TouchableOpacity
+                  key={item}
+                  activeOpacity={0.8}
+                  onPress={() => setLabel(item)}
+                  style={[
+                    styles.chip,
+                    {
+                      backgroundColor: isSelected ? theme.colors.primary : theme.colors.primaryLight,
+                      borderColor: theme.colors.primary,
+                    },
+                  ]}
+                >
+                  <Typography
+                    variant="bodySmall"
+                    style={{
+                      color: isSelected ? '#FFFFFF' : theme.colors.primary,
+                      fontWeight: '700',
+                    }}
+                  >
+                    {item}
+                  </Typography>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </View>
+
+        {/* Inputs */}
+        <View style={styles.formGroup}>
+          <Typography variant="bodySmall" color="textSecondary" style={styles.inputLabel}>
+            Recipient Name *
+          </Typography>
+          <Input
+            placeholder="e.g. John Doe"
+            value={recipientName}
+            onChangeText={setRecipientName}
+          />
+        </View>
+
+        <View style={styles.formGroup}>
+          <Typography variant="bodySmall" color="textSecondary" style={styles.inputLabel}>
+            Phone Number *
+          </Typography>
+          <Input
+            placeholder="e.g. +91 9876543210"
+            value={phone}
+            onChangeText={setPhone}
+            keyboardType="phone-pad"
+          />
+        </View>
+
+        <View style={styles.formGroup}>
+          <Typography variant="bodySmall" color="textSecondary" style={styles.inputLabel}>
+            Address Line 1 *
+          </Typography>
+          <Input
+            placeholder="House / Flat / Plot No., Building Name"
+            value={addressLine1}
+            onChangeText={setAddressLine1}
+          />
+        </View>
+
+        <View style={styles.formGroup}>
+          <Typography variant="bodySmall" color="textSecondary" style={styles.inputLabel}>
+            Address Line 2 (Optional)
+          </Typography>
+          <Input
+            placeholder="Street Name, Area, Landmark"
+            value={addressLine2}
+            onChangeText={setAddressLine2}
+          />
+        </View>
+
+        <View style={styles.formGroup}>
+          <Typography variant="bodySmall" color="textSecondary" style={styles.inputLabel}>
+            Pincode *
+          </Typography>
+          <View style={styles.pincodeWrapper}>
+            <Input
+              placeholder="e.g. 500001"
+              value={pincode}
+              onChangeText={handlePincodeChange}
+              keyboardType="numeric"
+              maxLength={6}
+              containerStyle={{ flex: 1 }}
+            />
+            {pincodeLoading && (
+              <ActivityIndicator
+                size="small"
+                color={theme.colors.primary}
+                style={styles.pincodeLoader}
+              />
+            )}
+          </View>
+          {pincodeError ? (
+            <Typography variant="caption" color="error" style={styles.pincodeStatus}>
+              {pincodeError}
+            </Typography>
+          ) : null}
+          {pincodeSuccess ? (
+            <Typography variant="caption" color="success" style={styles.pincodeStatus}>
+              {pincodeSuccess}
+            </Typography>
+          ) : null}
+        </View>
+
+        <View style={styles.rowInputs}>
+          <View style={[styles.formGroup, { flex: 1, marginRight: gap.sm }]}>
+            <Typography variant="bodySmall" color="textSecondary" style={styles.inputLabel}>
+              City *
+            </Typography>
+            <Input
+              placeholder="City"
+              value={city}
+              onChangeText={setCity}
+            />
+          </View>
+
+          <View style={[styles.formGroup, { flex: 1 }]}>
+            <Typography variant="bodySmall" color="textSecondary" style={styles.inputLabel}>
+              State *
+            </Typography>
+            <Input
+              placeholder="State"
+              value={state}
+              onChangeText={setState}
+            />
+          </View>
+        </View>
+
+        {/* Map Location Preview */}
+        <View style={styles.formGroup}>
+          <Typography variant="bodySmall" color="textSecondary" style={styles.inputLabel}>
+            Delivery Location Preview
+          </Typography>
+          <TrackingMap
+            deliveryLatitude={17.385}
+            deliveryLongitude={78.4867}
+          />
+        </View>
+
+        {/* Default Switch */}
+        <View style={styles.toggleRow}>
+          <Typography variant="body" color="textPrimary">
+            Set as Default Delivery Address
+          </Typography>
+          <Switch
+            value={isDefault}
+            onValueChange={setIsDefault}
+            trackColor={{ false: theme.colors.border, true: theme.colors.primary }}
+            thumbColor={'#FFFFFF'}
+          />
+        </View>
+      </ScrollView>
+
+      {/* Save Button */}
+      <View style={[styles.bottomBar, { backgroundColor: theme.colors.background, borderTopColor: theme.colors.border }]}>
+        <Button
+          title="Save Address"
+          onPress={handleSave}
+          disabled={!isFormValid}
+          style={{ backgroundColor: isFormValid ? theme.colors.primary : theme.colors.borderStrong }}
+        />
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: screenPadding.horizontal,
+    paddingTop: 56,
+    paddingBottom: inset.base,
+    borderBottomWidth: borderWidth.thin,
+  },
+  backButton: {
+    padding: 4,
+  },
+  headerTitle: {
+    flex: 1,
+    textAlign: 'center',
+    marginRight: 24,
+  },
+  scrollContent: {
+    paddingHorizontal: screenPadding.horizontal,
+    paddingTop: inset.md,
+    paddingBottom: 120,
+  },
+  formGroup: {
+    marginBottom: inset.md,
+  },
+  inputLabel: {
+    marginBottom: inset.sm,
+    fontWeight: '600',
+  },
+  chipRow: {
+    flexDirection: 'row',
+    marginTop: 2,
+  },
+  chip: {
+    paddingHorizontal: inset.md,
+    paddingVertical: inset.sm,
+    borderRadius: borderRadius.sm,
+    borderWidth: borderWidth.thin,
+    marginRight: gap.sm,
+  },
+  pincodeWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    position: 'relative',
+  },
+  pincodeLoader: {
+    position: 'absolute',
+    right: 12,
+  },
+  pincodeStatus: {
+    marginTop: 4,
+    fontWeight: '500',
+  },
+  rowInputs: {
+    flexDirection: 'row',
+  },
+  toggleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginVertical: inset.md,
+    paddingVertical: inset.sm,
+  },
+  bottomBar: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    paddingHorizontal: screenPadding.horizontal,
+    paddingTop: inset.md,
+    paddingBottom: 40,
+    borderTopWidth: borderWidth.thin,
+  },
+});

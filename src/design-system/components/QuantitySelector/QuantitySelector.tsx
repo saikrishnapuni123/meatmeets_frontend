@@ -1,10 +1,8 @@
 import React from 'react';
-import { View, TouchableOpacity, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, StyleProp, ViewStyle, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Typography } from '../Typography';
 import { useTheme } from '../../themes/ThemeContext';
 import { borderRadius, borderWidth } from '../../tokens/shape';
-import { spacing } from '../../tokens/spacing';
 
 export interface QuantitySelectorProps {
   quantity: number;
@@ -24,41 +22,57 @@ export const QuantitySelector: React.FC<QuantitySelectorProps> = ({
   const { theme } = useTheme();
   const isSmall = size === 'small';
 
-  const selectorStyle = {
-    height: isSmall ? 36 : 46,
-    borderColor: theme.colors.border,
-    paddingHorizontal: 2,
-  };
-
-  const btnStyle: ViewStyle = {
-    width: isSmall ? 32 : 42,
-    height: '100%',
-    backgroundColor: theme.colors.backgroundAlt,
-  };
+  const BTN_WIDTH = isSmall ? 28 : 36;
+  const CONTAINER_H = isSmall ? 32 : 42;
+  const ICON_SIZE = isSmall ? 13 : 17;
+  const FONT_SIZE = isSmall ? 13 : 15;
 
   return (
-    <View style={[styles.container, selectorStyle, style]}>
+    <View
+      style={[
+        styles.container,
+        {
+          height: CONTAINER_H,
+          borderColor: theme.colors.border,
+        },
+        style,
+      ]}
+    >
       <TouchableOpacity
         onPress={onDecrement}
-        style={[styles.btn, btnStyle]}
         activeOpacity={0.7}
+        style={[
+          styles.btn,
+          {
+            width: BTN_WIDTH,
+            backgroundColor: theme.colors.backgroundAlt,
+          },
+        ]}
       >
-        <Ionicons name="remove" size={isSmall ? 14 : 18} color={theme.colors.textPrimary} />
+        <Ionicons name="remove" size={ICON_SIZE} color={theme.colors.textPrimary} />
       </TouchableOpacity>
 
-      <Typography
-        variant={isSmall ? 'bodySmall' : 'body'}
-        style={[styles.text, { fontSize: isSmall ? 13 : 15 }]}
+      <Text
+        style={[
+          styles.countText,
+          { fontSize: FONT_SIZE, color: theme.colors.textPrimary },
+        ]}
       >
         {quantity}
-      </Typography>
+      </Text>
 
       <TouchableOpacity
         onPress={onIncrement}
-        style={[styles.btn, btnStyle]}
         activeOpacity={0.7}
+        style={[
+          styles.btn,
+          {
+            width: BTN_WIDTH,
+            backgroundColor: theme.colors.backgroundAlt,
+          },
+        ]}
       >
-        <Ionicons name="add" size={isSmall ? 14 : 18} color={theme.colors.textPrimary} />
+        <Ionicons name="add" size={ICON_SIZE} color={theme.colors.textPrimary} />
       </TouchableOpacity>
     </View>
   );
@@ -67,20 +81,22 @@ export const QuantitySelector: React.FC<QuantitySelectorProps> = ({
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    alignItems: 'center',
+    // stretch so children fill the full interior height — no top/bottom gaps
+    alignItems: 'stretch',
     borderWidth: borderWidth.thin,
     borderRadius: borderRadius.md,
-    justifyContent: 'space-between',
+    // no paddingHorizontal — buttons flush against left/right border
+    overflow: 'hidden',
   },
   btn: {
-    borderRadius: borderRadius.sm,
+    // no explicit height — stretches to fill container interior
     alignItems: 'center',
     justifyContent: 'center',
   },
-  text: {
-    marginHorizontal: spacing[3],
-    minWidth: 20,
+  countText: {
+    flex: 1,
     textAlign: 'center',
-    fontFamily: 'Inter_700Bold',
+    textAlignVertical: 'center',
+    fontWeight: '700',
   },
 });

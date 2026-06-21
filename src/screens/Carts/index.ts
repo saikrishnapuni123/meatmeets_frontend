@@ -1,4 +1,3 @@
-import CartsScreen from './CartsScreen';
-export default CartsScreen;
-export * from './CartsScreen';
-export * from './CartsScreen.styles';
+export { default as CartScreen } from './CartScreen';
+export { default as CheckoutScreen } from './CheckoutScreen';
+export { default as OrderSuccessScreen } from './OrderSuccessScreen';

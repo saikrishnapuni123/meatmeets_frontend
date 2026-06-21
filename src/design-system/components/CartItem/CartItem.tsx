@@ -5,7 +5,6 @@ import { Typography } from '../Typography';
 import { Card } from '../Card';
 import { QuantitySelector } from '../QuantitySelector';
 import { useTheme } from '../../themes/ThemeContext';
-import { palette } from '../../tokens/colors';
 import { borderRadius, borderWidth } from '../../tokens/shape';
 import { spacing } from '../../tokens/spacing';
 
@@ -39,35 +38,40 @@ export const CartItem: React.FC<CartItemProps> = ({
 
   return (
     <Card style={[styles.container, { borderColor: theme.colors.border }]} elevation="none">
-      <View style={styles.content}>
-        {/* Product Emoji Avatar */}
+      {/* Row: emoji | details | actions */}
+      <View style={styles.row}>
+
+        {/* Emoji avatar — fixed size, no flex */}
         <View style={[styles.imageBadge, { backgroundColor: theme.colors.surfaceAlt }]}>
           <Typography style={styles.emoji}>{product.icon}</Typography>
         </View>
 
-        {/* Product details */}
+        {/* Product name / weight / price — flex:1 so it takes remaining space */}
         <View style={styles.details}>
           <Typography variant="bodySmall" style={styles.name} numberOfLines={1}>
             {product.name}
           </Typography>
-          <Typography variant="caption" color="textSecondary" style={{ marginTop: 2 }}>
-            Weight: {product.weight}
+          <Typography variant="caption" color="textSecondary" style={styles.weight}>
+            {product.weight}
           </Typography>
-          <Typography variant="price" color="primary" style={styles.price}>
+          <Typography variant="bodySmall" color="primary" style={styles.price}>
             ₹{Math.round(product.price * 10 * quantity)}
           </Typography>
         </View>
 
-        {/* Qty and Remove Actions */}
+        {/* Actions column — fixed width, no flex, no shrink */}
         <View style={styles.actions}>
+          {/* Trash button aligned to the right */}
           <TouchableOpacity
             onPress={() => onRemove(product.id)}
             style={styles.removeBtn}
             activeOpacity={0.7}
+            hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
           >
             <Ionicons name="trash-outline" size={16} color={theme.colors.textDisabled} />
           </TouchableOpacity>
 
+          {/* Quantity selector */}
           <QuantitySelector
             quantity={quantity}
             onIncrement={() => onQuantityChange(product.id, quantity + 1)}
@@ -83,47 +87,59 @@ export const CartItem: React.FC<CartItemProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    padding: spacing[3],
     marginBottom: spacing[2],
     borderWidth: borderWidth.thin,
     borderRadius: borderRadius.md,
+    // No padding here — padding is on the row so actions don't clip
   },
-  content: {
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    width: '100%',
+    padding: spacing[3],
   },
   imageBadge: {
-    width: 50,
-    height: 50,
+    width: 52,
+    height: 52,
     borderRadius: borderRadius.sm,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   emoji: {
     fontSize: 28,
   },
   details: {
     flex: 1,
+    minWidth: 0,           // allows text to truncate instead of pushing siblings
     marginLeft: spacing[3],
     marginRight: spacing[2],
   },
   name: {
-    fontFamily: 'Inter_700Bold',
+    fontWeight: '700',
+  },
+  weight: {
+    marginTop: 2,
   },
   price: {
-    marginTop: spacing[1],
+    marginTop: 4,
+    fontWeight: '700',
     fontSize: 14,
   },
   actions: {
+    // Fixed width so it never shrinks or grows
+    width: 92,
+    flexShrink: 0,
     alignItems: 'flex-end',
     justifyContent: 'space-between',
-    height: 60,
+    alignSelf: 'stretch',   // stretch to full row height
+    paddingVertical: 2,
   },
   removeBtn: {
-    padding: spacing[1],
+    alignSelf: 'flex-end',
   },
   qty: {
-    width: 90,
+    // width is constrained by the actions container (92px)
+    alignSelf: 'flex-end',
+    width: 88,
   },
 });

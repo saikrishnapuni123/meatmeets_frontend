@@ -27,7 +27,7 @@ export const getStyles = (theme: AppTheme) =>
       marginLeft: gap.base,
     },
     scrollContent: {
-      paddingBottom: 220,
+      paddingBottom: 24,
       paddingHorizontal: screenPadding.horizontal,
     },
     itemsList: {
@@ -103,12 +103,8 @@ export const getStyles = (theme: AppTheme) =>
       marginTop: inset.sm,
     },
     footer: {
-      position: 'absolute',
-      bottom: 0,
-      left: 0,
-      right: 0,
       paddingTop: inset.base,
-      paddingBottom: 40,
+      paddingBottom: inset.lg,
       paddingHorizontal: screenPadding.horizontal,
       borderTopWidth: borderWidth.thin,
     },

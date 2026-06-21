@@ -30,7 +30,7 @@ import { getStyles } from './ProductListingScreen.styles';
 type ListingRouteProp = RouteProp<HomeStackParamList, 'ProductListing'>;
 type ListingNavProp = NativeStackNavigationProp<HomeStackParamList, 'ProductListing'>;
 
-const CATEGORIES = ['All', 'Beef', 'Poultry', 'Pork', 'Lamb'];
+const CATEGORIES = ['All', 'Mutton', 'Offal'];
 const SORT_OPTIONS = [
   { label: 'Default', value: 'default' },
   { label: 'Price: Low to High', value: 'price_asc' },

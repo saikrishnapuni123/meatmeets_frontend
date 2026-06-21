@@ -17,11 +17,35 @@ export interface CartItem {
   quantity: number;
 }
 
+export interface StatusHistoryEntry {
+  status: OrderStatus;
+  timestamp: string;
+}
+
+export type OrderStatus =
+  | 'pending'
+  | 'confirmed'
+  | 'processing'
+  | 'packed'
+  | 'out_for_delivery'
+  | 'delivered'
+  | 'cancelled';
+
 export interface Order {
   id: string;
+  orderNumber: string;
   date: string;
   items: CartItem[];
   total: number;
+  subtotal: number;
+  deliveryFee: number;
+  discount: number;
+  status: OrderStatus;
+  statusHistory: StatusHistoryEntry[];
+  address: Address;
+  paymentMethod: string;
+  estimatedDelivery: string;
+  cancellationReason?: string;
 }
 
 export interface PaymentMethod {
@@ -33,15 +57,32 @@ export interface PaymentMethod {
 
 export interface Address {
   id: string;
-  label: string;
-  street: string;
+  label: 'Home' | 'Work' | 'Other';
+  recipientName: string;
+  phone: string;
+  addressLine1: string;
+  addressLine2?: string;
+  pincode: string;
   city: string;
-  zip: string;
+  state: string;
+  isDefault: boolean;
+}
+
+export interface Notification {
+  id: string;
+  type: 'order_update' | 'promo' | 'delivery' | 'system';
+  title: string;
+  message: string;
+  timestamp: string;
+  isUnread: boolean;
+  dateGroup: 'Today' | 'Yesterday' | 'Earlier';
 }
 
 export interface User {
   name: string;
   email: string;
+  phone: string;
+  avatarUri?: string;
   membership: string;
   loggedIn: boolean;
 }
@@ -49,106 +90,234 @@ export interface User {
 export const PRODUCTS: Product[] = [
   {
     id: '1',
-    name: 'A5 Wagyu Ribeye Steak',
-    category: 'Beef',
-    weight: '350g',
-    price: 89.99,
+    name: 'Premium Boneless Mutton',
+    category: 'Mutton',
+    weight: '500g',
+    price: 18.99,
     rating: 4.9,
-    badge: 'Prime A5',
+    badge: 'Tender Cut',
     icon: '🥩',
-    description: 'Authentic A5 Grade Japanese Wagyu, imported from Kagoshima prefecture. Highly marbled, incredibly tender, melt-in-your-mouth ribeye steak. Best enjoyed cooked medium-rare on a hot cast iron skillet.',
+    description: 'Fresh, pasture-raised boneless mutton, hand-diced into bite-sized cubes. Incredibly lean, tender, and rich in flavor. Ideal for classic curries, stews, and succulent mutton tikka.',
   },
   {
     id: '2',
-    name: 'Dry-Aged Tomahawk',
-    category: 'Beef',
-    weight: '1.2kg',
-    price: 124.99,
-    rating: 5.0,
-    badge: 'Dry-Aged',
+    name: 'Tender Mutton (With Bone)',
+    category: 'Mutton',
+    weight: '1kg',
+    price: 24.99,
+    rating: 4.8,
+    badge: 'Curry Cut',
     icon: '🍖',
-    description: 'USDA Prime Tomahawk steak, dry-aged for 45 days in our custom aging chamber to concentrate flavors and enhance tenderness. A dramatic center-cut ribeye with a long exposed bone. Ideal for reverse searing.',
+    description: 'A premium mix of shoulder and leg cuts with bone. The bone marrow adds deep, rich flavor and gelatinous thickness to stews, slow-cooked curries, and biryanis.',
   },
   {
     id: '3',
-    name: 'Organic Chicken Breast',
-    category: 'Poultry',
-    weight: '500g',
-    price: 14.50,
+    name: 'Fresh Mutton Liver (Kaleji)',
+    category: 'Offal',
+    weight: '250g',
+    price: 8.50,
     rating: 4.7,
-    badge: 'Fresh 100%',
-    icon: '🍗',
-    description: 'Free-range, organic chicken breasts. Raised without hormones or antibiotics on certified family farms. Exceptionally lean, protein-packed, juicy, and perfect for grilling or roasting.',
+    badge: 'Iron Rich',
+    icon: '🥩',
+    description: 'Fresh, nutrient-dense mutton liver. High in iron, protein, and essential vitamins. Soft and velvety texture when prepared right. Best enjoyed pan-seared with sautéed onions, green chilies, and traditional spices.',
   },
   {
     id: '4',
-    name: 'Heritage Pork Chops',
-    category: 'Pork',
-    weight: '450g',
-    price: 22.99,
-    rating: 4.8,
-    badge: 'Best Seller',
-    icon: '🥓',
-    description: 'Berkshire heritage breed pork chops, thick-cut and double-boned. Renowned for its rich marbling, depth of flavor, and outstanding tenderness that far surpasses conventional pork.',
+    name: 'Fresh Mutton Kidney (Gurda)',
+    category: 'Offal',
+    weight: '250g',
+    price: 9.00,
+    rating: 4.6,
+    badge: 'Premium Quality',
+    icon: '🥩',
+    description: 'Tender and fresh mutton kidneys, carefully cleaned and prepared. A delicacy known for its unique texture and robust, earthy flavor. Perfect for sautéing or slow-cooking in spiced gravies.',
+  },
+];
+
+const MOCK_ADDRESS_1: Address = {
+  id: '1',
+  label: 'Home',
+  recipientName: 'Gourmet Chef',
+  phone: '+91 98765 43210',
+  addressLine1: '12-3 MG Road, Banjara Hills',
+  addressLine2: 'Near Central Mall',
+  pincode: '500034',
+  city: 'Hyderabad',
+  state: 'Telangana',
+  isDefault: true,
+};
+
+const MOCK_ADDRESS_2: Address = {
+  id: '2',
+  label: 'Work',
+  recipientName: 'Gourmet Chef',
+  phone: '+91 98765 43210',
+  addressLine1: 'HITEC City, Madhapur',
+  pincode: '500081',
+  city: 'Hyderabad',
+  state: 'Telangana',
+  isDefault: false,
+};
+
+const MOCK_ORDERS: Order[] = [
+  {
+    id: 'MM-2026-00123',
+    orderNumber: 'MM-2026-00123',
+    date: '2026-06-18',
+    items: [{ product: PRODUCTS[0], quantity: 1 }, { product: PRODUCTS[3], quantity: 2 }],
+    subtotal: 36.99,
+    deliveryFee: 49,
+    discount: 0,
+    total: 85.99,
+    status: 'out_for_delivery',
+    statusHistory: [
+      { status: 'pending', timestamp: '18 Jun, 10:00 AM' },
+      { status: 'confirmed', timestamp: '18 Jun, 10:05 AM' },
+      { status: 'processing', timestamp: '18 Jun, 10:30 AM' },
+      { status: 'packed', timestamp: '18 Jun, 11:00 AM' },
+      { status: 'out_for_delivery', timestamp: '18 Jun, 11:45 AM' },
+    ],
+    address: MOCK_ADDRESS_1,
+    paymentMethod: 'UPI — chef@paytm',
+    estimatedDelivery: 'Today, 12:30 PM',
   },
   {
-    id: '5',
-    name: 'Premium Rack of Lamb',
-    category: 'Lamb',
-    weight: '800g',
-    price: 48.00,
-    rating: 4.9,
-    badge: 'Imported',
-    icon: '🥩',
-    description: 'Grass-fed Australian rack of lamb, fully cap-off and French-trimmed. Sweet, delicate flavor and incredibly tender texture. Ready to be roasted whole or cut into individual chops.',
+    id: 'MM-2026-00098',
+    orderNumber: 'MM-2026-00098',
+    date: '2026-06-10',
+    items: [{ product: PRODUCTS[3], quantity: 2 }],
+    subtotal: 18.00,
+    deliveryFee: 49,
+    discount: 10,
+    total: 57.00,
+    status: 'delivered',
+    statusHistory: [
+      { status: 'pending', timestamp: '10 Jun, 9:00 AM' },
+      { status: 'confirmed', timestamp: '10 Jun, 9:05 AM' },
+      { status: 'processing', timestamp: '10 Jun, 9:20 AM' },
+      { status: 'packed', timestamp: '10 Jun, 9:50 AM' },
+      { status: 'out_for_delivery', timestamp: '10 Jun, 10:30 AM' },
+      { status: 'delivered', timestamp: '10 Jun, 11:15 AM' },
+    ],
+    address: MOCK_ADDRESS_1,
+    paymentMethod: '•••• •••• •••• 4321',
+    estimatedDelivery: '10 Jun, 11:15 AM',
+  },
+  {
+    id: 'MM-2026-00067',
+    orderNumber: 'MM-2026-00067',
+    date: '2026-05-25',
+    items: [{ product: PRODUCTS[1], quantity: 1 }],
+    subtotal: 24.99,
+    deliveryFee: 49,
+    discount: 0,
+    total: 73.99,
+    status: 'cancelled',
+    statusHistory: [
+      { status: 'pending', timestamp: '25 May, 3:00 PM' },
+      { status: 'cancelled', timestamp: '25 May, 3:05 PM' },
+    ],
+    address: MOCK_ADDRESS_2,
+    paymentMethod: 'UPI — chef@paytm',
+    estimatedDelivery: '25 May',
+    cancellationReason: 'Changed my mind',
+  },
+];
+
+const MOCK_NOTIFICATIONS: Notification[] = [
+  {
+    id: 'n1',
+    type: 'order_update',
+    title: 'Order Out for Delivery 🛵',
+    message: 'Your order #MM-2026-00123 is on its way! ETA: 12:30 PM',
+    timestamp: 'Just now',
+    isUnread: true,
+    dateGroup: 'Today',
+  },
+  {
+    id: 'n2',
+    type: 'promo',
+    title: 'Weekend Special: 20% Off Mutton!',
+    message: 'Use code MUTTON20 at checkout. Valid till Sunday midnight.',
+    timestamp: '2 hours ago',
+    isUnread: true,
+    dateGroup: 'Today',
+  },
+  {
+    id: 'n3',
+    type: 'delivery',
+    title: 'Order Delivered ✅',
+    message: 'Your order #MM-2026-00098 has been delivered. Enjoy your meal!',
+    timestamp: 'Yesterday 11:15 AM',
+    isUnread: false,
+    dateGroup: 'Yesterday',
+  },
+  {
+    id: 'n4',
+    type: 'system',
+    title: 'Profile Updated',
+    message: 'Your profile information was successfully updated.',
+    timestamp: 'Yesterday 9:00 AM',
+    isUnread: false,
+    dateGroup: 'Yesterday',
+  },
+  {
+    id: 'n5',
+    type: 'promo',
+    title: 'New: Premium Boneless Mutton 🥩',
+    message: 'Fresh, pasture-raised boneless mutton is now available. Try it today!',
+    timestamp: '25 May',
+    isUnread: false,
+    dateGroup: 'Earlier',
   },
 ];
 
 interface AppContextType {
   products: Product[];
   cart: CartItem[];
-  savedProducts: string[]; // List of favorited product IDs
+  savedProducts: string[];
   orders: Order[];
   paymentMethods: PaymentMethod[];
   addresses: Address[];
+  notifications: Notification[];
   user: User;
   addToCart: (product: Product, quantity?: number) => void;
   removeFromCart: (productId: string) => void;
   updateCartQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
   toggleFavorite: (productId: string) => void;
-  placeOrder: (total: number) => void;
+  placeOrder: (total: number, addressId?: string) => Order;
   addPaymentMethod: (card: Omit<PaymentMethod, 'id'>) => void;
   deletePaymentMethod: (id: string) => void;
   addAddress: (address: Omit<Address, 'id'>) => void;
+  updateAddress: (id: string, address: Partial<Omit<Address, 'id'>>) => void;
   deleteAddress: (id: string) => void;
-  updateProfile: (name: string, email: string) => void;
+  setDefaultAddress: (id: string) => void;
+  updateProfile: (name: string, email: string, avatarUri?: string) => void;
   login: (email: string) => void;
   logout: () => void;
+  cancelOrder: (orderId: string, reason: string) => void;
+  reorder: (orderId: string) => void;
+  markNotificationRead: (id: string) => void;
+  markAllNotificationsRead: () => void;
+  dismissNotification: (id: string) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [cart, setCart] = useState<CartItem[]>([]);
-  const [savedProducts, setSavedProducts] = useState<string[]>(['1', '4']); // Pre-favorited items
-  const [orders, setOrders] = useState<Order[]>([
-    {
-      id: 'MM-5831',
-      date: '2026-06-10',
-      items: [{ product: PRODUCTS[3], quantity: 2 }],
-      total: 45.98,
-    },
-  ]);
+  const [savedProducts, setSavedProducts] = useState<string[]>(['1', '4']);
+  const [orders, setOrders] = useState<Order[]>(MOCK_ORDERS);
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([
     { id: '1', cardholder: 'Gourmet Chef', cardNumber: '•••• •••• •••• 4321', expiry: '12/29' },
   ]);
-  const [addresses, setAddresses] = useState<Address[]>([
-    { id: '1', label: 'Home', street: '123 Carnivore Lane', city: 'Meat City', zip: '90210' },
-  ]);
+  const [addresses, setAddresses] = useState<Address[]>([MOCK_ADDRESS_1, MOCK_ADDRESS_2]);
+  const [notifications, setNotifications] = useState<Notification[]>(MOCK_NOTIFICATIONS);
   const [user, setUser] = useState<User>({
     name: 'Gourmet Chef',
     email: 'chef@meatmeets.com',
+    phone: '+91 98765 43210',
     membership: 'Gold Member',
     loggedIn: true,
   });
@@ -187,16 +356,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     );
   };
 
-  const placeOrder = (total: number) => {
-    if (cart.length === 0) return;
+  const placeOrder = (total: number, addressId?: string): Order => {
+    const defaultAddress = addresses.find((a) => a.isDefault) || addresses[0];
+    const addr = addressId ? (addresses.find((a) => a.id === addressId) ?? defaultAddress) : defaultAddress;
+    const subtotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+    const orderId = `MM-2026-${String(Math.floor(100 + Math.random() * 900)).padStart(5, '0')}`;
     const newOrder: Order = {
-      id: `MM-${Math.floor(1000 + Math.random() * 9000)}`,
+      id: orderId,
+      orderNumber: orderId,
       date: new Date().toISOString().split('T')[0],
       items: [...cart],
+      subtotal: Math.round(subtotal * 100) / 100,
+      deliveryFee: 49,
+      discount: Math.round((subtotal + 49 - total) * 100) / 100,
       total,
+      status: 'pending',
+      statusHistory: [{ status: 'pending', timestamp: new Date().toLocaleString('en-IN') }],
+      address: addr,
+      paymentMethod: paymentMethods[0]?.cardNumber || 'UPI',
+      estimatedDelivery: 'Today, within 2 hours',
     };
     setOrders((prev) => [newOrder, ...prev]);
     clearCart();
+    return newOrder;
   };
 
   const addPaymentMethod = (card: Omit<PaymentMethod, 'id'>) => {
@@ -213,25 +395,43 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const addAddress = (address: Omit<Address, 'id'>) => {
-    const newAddress: Address = {
-      ...address,
-      id: Math.random().toString(),
-    };
-    setAddresses((prev) => [...prev, newAddress]);
+    const newAddress: Address = { ...address, id: Math.random().toString() };
+    setAddresses((prev) => {
+      if (address.isDefault) {
+        return [...prev.map((a) => ({ ...a, isDefault: false })), newAddress];
+      }
+      return [...prev, newAddress];
+    });
+  };
+
+  const updateAddress = (id: string, address: Partial<Omit<Address, 'id'>>) => {
+    setAddresses((prev) =>
+      prev.map((a) => {
+        if (a.id !== id) return address.isDefault ? { ...a, isDefault: false } : a;
+        return { ...a, ...address };
+      })
+    );
   };
 
   const deleteAddress = (id: string) => {
     setAddresses((prev) => prev.filter((a) => a.id !== id));
   };
 
-  const updateProfile = (name: string, email: string) => {
-    setUser((prev) => ({ ...prev, name, email }));
+  const setDefaultAddress = (id: string) => {
+    setAddresses((prev) =>
+      prev.map((a) => ({ ...a, isDefault: a.id === id }))
+    );
+  };
+
+  const updateProfile = (name: string, email: string, avatarUri?: string) => {
+    setUser((prev) => ({ ...prev, name, email, ...(avatarUri !== undefined ? { avatarUri } : {}) }));
   };
 
   const login = (email: string) => {
     setUser({
-      name: email.split('@')[0].toUpperCase(),
+      name: email.split('@')[0].replace(/[._]/g, ' ').toUpperCase(),
       email,
+      phone: '',
       membership: 'Silver Member',
       loggedIn: true,
     });
@@ -240,6 +440,44 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const logout = () => {
     setUser((prev) => ({ ...prev, loggedIn: false }));
     clearCart();
+  };
+
+  const cancelOrder = (orderId: string, reason: string) => {
+    setOrders((prev) =>
+      prev.map((o) =>
+        o.id === orderId
+          ? {
+              ...o,
+              status: 'cancelled',
+              cancellationReason: reason,
+              statusHistory: [
+                ...o.statusHistory,
+                { status: 'cancelled', timestamp: new Date().toLocaleString('en-IN') },
+              ],
+            }
+          : o
+      )
+    );
+  };
+
+  const reorder = (orderId: string) => {
+    const order = orders.find((o) => o.id === orderId);
+    if (!order) return;
+    order.items.forEach((item) => addToCart(item.product, item.quantity));
+  };
+
+  const markNotificationRead = (id: string) => {
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, isUnread: false } : n))
+    );
+  };
+
+  const markAllNotificationsRead = () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, isUnread: false })));
+  };
+
+  const dismissNotification = (id: string) => {
+    setNotifications((prev) => prev.filter((n) => n.id !== id));
   };
 
   return (
@@ -251,6 +489,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         orders,
         paymentMethods,
         addresses,
+        notifications,
         user,
         addToCart,
         removeFromCart,
@@ -261,10 +500,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         addPaymentMethod,
         deletePaymentMethod,
         addAddress,
+        updateAddress,
         deleteAddress,
+        setDefaultAddress,
         updateProfile,
         login,
         logout,
+        cancelOrder,
+        reorder,
+        markNotificationRead,
+        markAllNotificationsRead,
+        dismissNotification,
       }}
     >
       {children}
