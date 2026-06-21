@@ -52,6 +52,10 @@ export const getStyles = (theme: AppTheme) =>
     galleryEmoji: {
       fontSize: 120,
     },
+    galleryImage: {
+      width: width,
+      height: GALLERY_HEIGHT,
+    },
     galleryIndicators: {
       flexDirection: 'row',
       justifyContent: 'center',
@@ -184,6 +188,12 @@ export const getStyles = (theme: AppTheme) =>
     similarEmoji: {
       fontSize: 48,
       textAlign: 'center',
+      marginBottom: inset.sm,
+    },
+    similarImage: {
+      width: '100%',
+      height: 80,
+      borderRadius: borderRadius.sm,
       marginBottom: inset.sm,
     },
     similarName: {

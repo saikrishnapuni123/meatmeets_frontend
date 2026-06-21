@@ -12,12 +12,14 @@ import {
   Dimensions,
   Animated,
   StatusBar,
+  Image,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { useTheme } from '../../design-system/themes/ThemeContext';
 import { useApp } from '../../context/AppContext';
+import { PRODUCT_IMAGES } from '../../context/ProductImageMapping';
 import {
   Typography,
   Badge,
@@ -148,18 +150,6 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
           >
             <Ionicons name="share-outline" size={20} color={theme.colors.textPrimary} />
           </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={() => toggleFavorite(product.id)}
-            style={[styles.headerIconBtn, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}
-            activeOpacity={0.7}
-          >
-            <Ionicons
-              name={isFavorited ? 'heart' : 'heart-outline'}
-              size={20}
-              color={isFavorited ? theme.colors.primary : theme.colors.textPrimary}
-            />
-          </TouchableOpacity>
         </View>
       </View>
 
@@ -175,7 +165,11 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
             onMomentumScrollEnd={handleImageScroll}
             renderItem={() => (
               <View style={styles.gallerySlide}>
-                <Typography style={styles.galleryEmoji}>{product.icon}</Typography>
+                {PRODUCT_IMAGES[product.id] ? (
+                  <Image source={PRODUCT_IMAGES[product.id]} style={styles.galleryImage} resizeMode="cover" />
+                ) : (
+                  <Typography style={styles.galleryEmoji}>{product.icon}</Typography>
+                )}
               </View>
             )}
           />
@@ -325,7 +319,11 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
                 style={styles.similarCard}
                 onPress={() => navigation.navigate('ProductDetail', { productId: item.id })}
               >
-                <Typography style={styles.similarEmoji}>{item.icon}</Typography>
+                {PRODUCT_IMAGES[item.id] ? (
+                  <Image source={PRODUCT_IMAGES[item.id]} style={styles.similarImage} resizeMode="cover" />
+                ) : (
+                  <Typography style={styles.similarEmoji}>{item.icon}</Typography>
+                )}
                 <Typography variant="bodySmall" color="textPrimary" style={styles.similarName} numberOfLines={1}>
                   {item.name}
                 </Typography>

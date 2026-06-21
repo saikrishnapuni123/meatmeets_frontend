@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, Dimensions, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Typography } from '../Typography';
 import { Badge } from '../Badge';
@@ -7,6 +7,7 @@ import { Card } from '../Card';
 import { useTheme } from '../../themes/ThemeContext';
 import { borderRadius, borderWidth } from '../../tokens/shape';
 import { spacing } from '../../tokens/spacing';
+import { PRODUCT_IMAGES } from '../../../context/ProductImageMapping';
 
 const { width } = Dimensions.get('window');
 
@@ -26,7 +27,7 @@ export interface ProductCardProps {
   isFavorited?: boolean;
   isAddedToCart?: boolean;
   onPress: () => void;
-  onFavoritePress: () => void;
+  onFavoritePress?: () => void;
   onAddPress: () => void;
   style?: any;
 }
@@ -46,20 +47,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     <Card onPress={onPress} style={[styles.card, style]} elevation="xs">
       <View style={styles.cardHeader}>
         <Badge label={product.badge} />
-        <TouchableOpacity
-          onPress={onFavoritePress}
-          style={[styles.heartBtn, { backgroundColor: theme.colors.surfaceAlt }]}
-          activeOpacity={0.7}
-        >
-          <Ionicons
-            name={isFavorited ? 'heart' : 'heart-outline'}
-            size={15}
-            color={isFavorited ? theme.colors.primary : theme.colors.textSecondary}
-          />
-        </TouchableOpacity>
       </View>
 
-      <Typography style={styles.productEmoji}>{product.icon}</Typography>
+      {PRODUCT_IMAGES[product.id] ? (
+        <Image source={PRODUCT_IMAGES[product.id]} style={styles.productImage} resizeMode="cover" />
+      ) : (
+        <Typography style={styles.productEmoji}>{product.icon}</Typography>
+      )}
 
       <View style={styles.productDetails}>
         <Typography variant="bodySmall" style={styles.productName} numberOfLines={1}>
@@ -112,16 +106,15 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  heartBtn: {
-    width: 26,
-    height: 26,
-    borderRadius: borderRadius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   productEmoji: {
     fontSize: 54,
     textAlign: 'center',
+    marginVertical: spacing[3],
+  },
+  productImage: {
+    width: '100%',
+    height: 100,
+    borderRadius: borderRadius.sm,
     marginVertical: spacing[3],
   },
   productDetails: {
