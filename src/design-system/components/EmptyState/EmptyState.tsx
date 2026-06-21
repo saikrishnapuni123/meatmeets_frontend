@@ -3,6 +3,7 @@ import { View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { Typography } from '../Typography';
 import { Button } from '../Button';
 import { spacing } from '../../tokens/spacing';
+import { fontFamily } from '../../tokens/typography';
 
 export interface EmptyStateProps {
   emoji?: string;
@@ -51,7 +52,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing[4],
   },
   title: {
-    fontFamily: 'Inter_800ExtraBold',
+    fontFamily: fontFamily.bold,
     marginBottom: spacing[1.5],
   },
   subtitle: {

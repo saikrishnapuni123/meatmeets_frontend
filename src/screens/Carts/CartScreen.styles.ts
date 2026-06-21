@@ -2,7 +2,7 @@ import { StyleSheet, Platform } from 'react-native';
 import { AppTheme } from '../../design-system/themes/themes';
 import { inset, gap, screenPadding } from '../../design-system/tokens/spacing';
 import { borderRadius, borderWidth } from '../../design-system/tokens/shape';
-import { fontSize } from '../../design-system/tokens/typography';
+import { fontSize, fontFamily } from '../../design-system/tokens/typography';
 
 export const getStyles = (theme: AppTheme) =>
   StyleSheet.create({
@@ -37,7 +37,7 @@ export const getStyles = (theme: AppTheme) =>
       marginBottom: inset.base,
     },
     couponTitle: {
-      fontFamily: 'Inter_700Bold',
+      fontFamily: fontFamily.bold,
       marginBottom: inset.sm,
     },
     couponRow: {

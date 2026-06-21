@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { Typography } from '../Typography';
 import { Button } from '../Button';
 import { Card } from '../Card';
@@ -8,6 +8,8 @@ import { useTheme } from '../../themes/ThemeContext';
 import { borderRadius, borderWidth } from '../../tokens/shape';
 import { spacing } from '../../tokens/spacing';
 import { palette } from '../../tokens/colors';
+import { fontFamily } from '../../tokens/typography';
+import { PRODUCT_IMAGES } from '../../../context/ProductImageMapping';
 
 export interface OrderItem {
   product: {
@@ -84,10 +86,17 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
       <View style={styles.body}>
         <View style={styles.itemsSummary}>
-          <Typography style={styles.summaryEmoji}>
-            {order.items[0]?.product.icon || '🥩'}
-          </Typography>
-          <View style={{ marginLeft: 8 }}>
+          {PRODUCT_IMAGES[order.items[0]?.product.id] ? (
+            <Image
+              source={PRODUCT_IMAGES[order.items[0]?.product.id]}
+              style={styles.summaryImage}
+            />
+          ) : (
+            <Typography style={styles.summaryEmoji}>
+              {order.items[0]?.product.icon || '🥩'}
+            </Typography>
+          )}
+          <View style={{ marginLeft: 12 }}>
             <Typography variant="bodySmall" style={{ fontWeight: 'bold' }}>
               {order.items[0]?.product.name || 'Premium Cut'}
               {order.items.length > 1 ? ` + ${order.items.length - 1} other items` : ''}
@@ -150,7 +159,7 @@ const styles = StyleSheet.create({
     paddingBottom: spacing[2],
   },
   orderId: {
-    fontFamily: 'Inter_700Bold',
+    fontFamily: fontFamily.bold,
   },
   body: {
     flexDirection: 'row',
@@ -165,6 +174,11 @@ const styles = StyleSheet.create({
   },
   summaryEmoji: {
     fontSize: 28,
+  },
+  summaryImage: {
+    width: 48,
+    height: 48,
+    borderRadius: borderRadius.sm,
   },
   cancelReasonBox: {
     padding: spacing[2],

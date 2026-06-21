@@ -14,7 +14,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ProfileStackParamList } from '../../navigation/types';
 import { useTheme } from '../../design-system/themes/ThemeContext';
 import { useApp } from '../../context/AppContext';
-import { Typography, Divider, Card, StackScreenHeader } from '../../design-system/components';
+import { Typography, Divider, Card, StackScreenHeader, ListItem } from '../../design-system/components';
 import { spacing, inset, screenPadding, gap } from '../../design-system/tokens/spacing';
 import { borderRadius, borderWidth } from '../../design-system/tokens/shape';
 import { palette } from '../../design-system/tokens/colors';
@@ -75,46 +75,34 @@ export default function SettingsScreen() {
         </Typography>
         <Card style={styles.groupCard} elevation="xs">
           {/* Push Notifications Row */}
-          <View style={styles.itemRow}>
-            <View style={styles.itemLeft}>
-              <View style={[styles.iconWrapper, { backgroundColor: theme.colors.primaryLight }]}>
-                <Ionicons name="notifications-outline" size={18} color={theme.colors.primary} />
-              </View>
-              <Typography variant="body" color="textPrimary">
-                Push Notifications
-              </Typography>
-            </View>
-            <Switch
-              value={pushEnabled}
-              onValueChange={handlePushToggle}
-              trackColor={{ false: theme.colors.border, true: theme.colors.primary }}
-              thumbColor={'#FFFFFF'}
-            />
-          </View>
+          <ListItem
+            title="Push Notifications"
+            iconName="notifications-outline"
+            rightComponent={
+              <Switch
+                value={pushEnabled}
+                onValueChange={handlePushToggle}
+                trackColor={{ false: theme.colors.border, true: theme.colors.primary }}
+                thumbColor={'#FFFFFF'}
+              />
+            }
+          />
 
           <Divider />
 
           {/* Dark Mode Row */}
-          <View style={styles.itemRow}>
-            <View style={styles.itemLeft}>
-              <View style={[styles.iconWrapper, { backgroundColor: theme.colors.primaryLight }]}>
-                <Ionicons
-                  name={theme.isDark ? 'moon' : 'sunny-outline'}
-                  size={18}
-                  color={theme.colors.primary}
-                />
-              </View>
-              <Typography variant="body" color="textPrimary">
-                Dark Mode
-              </Typography>
-            </View>
-            <Switch
-              value={theme.isDark}
-              onValueChange={toggleTheme}
-              trackColor={{ false: theme.colors.border, true: theme.colors.primary }}
-              thumbColor={'#FFFFFF'}
-            />
-          </View>
+          <ListItem
+            title="Dark Mode"
+            iconName={theme.isDark ? 'moon' : 'sunny-outline'}
+            rightComponent={
+              <Switch
+                value={theme.isDark}
+                onValueChange={toggleTheme}
+                trackColor={{ false: theme.colors.border, true: theme.colors.primary }}
+                thumbColor={'#FFFFFF'}
+              />
+            }
+          />
         </Card>
 
         {/* SECTION: About */}
@@ -123,76 +111,44 @@ export default function SettingsScreen() {
         </Typography>
         <Card style={styles.groupCard} elevation="xs">
           {/* App Version */}
-          <View style={styles.itemRow}>
-            <View style={styles.itemLeft}>
-              <View style={[styles.iconWrapper, { backgroundColor: palette.neutral100 }]}>
-                <Ionicons name="information-circle-outline" size={18} color={palette.neutral600} />
-              </View>
-              <Typography variant="body" color="textPrimary">
-                App Version
+          <ListItem
+            title="App Version"
+            iconName="information-circle-outline"
+            iconColor={palette.neutral600}
+            iconBgColor={palette.neutral100}
+            rightComponent={
+              <Typography variant="bodySmall" color="textSecondary" style={{ fontWeight: '600' }}>
+                1.0.0
               </Typography>
-            </View>
-            <Typography variant="bodySmall" color="textSecondary" style={{ fontWeight: '600' }}>
-              1.0.0
-            </Typography>
-          </View>
+            }
+          />
 
           <Divider />
 
           {/* Privacy Policy */}
-          <TouchableOpacity
-            activeOpacity={0.7}
+          <ListItem
+            title="Privacy Policy"
+            iconName="document-text-outline"
             onPress={() => handleOpenLink('https://meatmeets.in/privacy')}
-            style={styles.itemRow}
-          >
-            <View style={styles.itemLeft}>
-              <View style={[styles.iconWrapper, { backgroundColor: theme.colors.primaryLight }]}>
-                <Ionicons name="document-text-outline" size={18} color={theme.colors.primary} />
-              </View>
-              <Typography variant="body" color="textPrimary">
-                Privacy Policy
-              </Typography>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={theme.colors.textDisabled} />
-          </TouchableOpacity>
+          />
 
           <Divider />
 
           {/* Terms of Service */}
-          <TouchableOpacity
-            activeOpacity={0.7}
+          <ListItem
+            title="Terms of Service"
+            iconName="document-outline"
             onPress={() => handleOpenLink('https://meatmeets.in/terms')}
-            style={styles.itemRow}
-          >
-            <View style={styles.itemLeft}>
-              <View style={[styles.iconWrapper, { backgroundColor: theme.colors.primaryLight }]}>
-                <Ionicons name="document-outline" size={18} color={theme.colors.primary} />
-              </View>
-              <Typography variant="body" color="textPrimary">
-                Terms of Service
-              </Typography>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={theme.colors.textDisabled} />
-          </TouchableOpacity>
+          />
 
           <Divider />
 
           {/* Rate App */}
-          <TouchableOpacity
-            activeOpacity={0.7}
+          <ListItem
+            title="Rate the App"
+            iconName="star-outline"
             onPress={() => handleOpenLink('https://play.google.com/store')}
-            style={styles.itemRow}
-          >
-            <View style={styles.itemLeft}>
-              <View style={[styles.iconWrapper, { backgroundColor: theme.colors.primaryLight }]}>
-                <Ionicons name="star-outline" size={18} color={theme.colors.primary} />
-              </View>
-              <Typography variant="body" color="textPrimary">
-                Rate the App
-              </Typography>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={theme.colors.textDisabled} />
-          </TouchableOpacity>
+          />
         </Card>
 
         {/* SECTION: Account Actions */}
@@ -201,21 +157,12 @@ export default function SettingsScreen() {
         </Typography>
         <Card style={[styles.groupCard, { marginBottom: inset.xl }]} elevation="xs">
           {/* Delete Account */}
-          <TouchableOpacity
-            activeOpacity={0.7}
+          <ListItem
+            title="Delete Account"
+            iconName="trash-outline"
+            isDestructive
             onPress={handleDeleteAccount}
-            style={styles.itemRow}
-          >
-            <View style={styles.itemLeft}>
-              <View style={[styles.iconWrapper, { backgroundColor: theme.colors.errorLight }]}>
-                <Ionicons name="trash-outline" size={18} color={theme.colors.error} />
-              </View>
-              <Typography variant="body" color="error" style={{ fontWeight: '600' }}>
-                Delete Account
-              </Typography>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={theme.colors.error} />
-          </TouchableOpacity>
+          />
         </Card>
       </ScrollView>
     </View>
@@ -241,24 +188,5 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.md,
     padding: 0,
     overflow: 'hidden',
-  },
-  itemRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: inset.base,
-    paddingHorizontal: inset.md,
-  },
-  itemLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  iconWrapper: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: gap.base,
   },
 });

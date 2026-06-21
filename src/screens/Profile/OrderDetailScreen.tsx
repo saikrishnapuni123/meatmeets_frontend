@@ -5,6 +5,7 @@ import {
   Alert,
   StyleSheet,
   TouchableOpacity,
+  Image,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
@@ -12,6 +13,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ProfileStackParamList } from '../../navigation/types';
 import { useTheme } from '../../design-system/themes/ThemeContext';
 import { useApp } from '../../context/AppContext';
+import { PRODUCT_IMAGES } from '../../context/ProductImageMapping';
 import {
   OrderStatusStepper,
   Typography,
@@ -170,9 +172,16 @@ export default function OrderDetailScreen() {
               return (
                 <View key={item.product.id}>
                   <View style={styles.itemRow}>
-                    <Typography style={styles.itemEmoji}>
-                      {item.product.icon}
-                    </Typography>
+                    {PRODUCT_IMAGES[item.product.id] ? (
+                      <Image
+                        source={PRODUCT_IMAGES[item.product.id]}
+                        style={styles.itemImage}
+                      />
+                    ) : (
+                      <Typography style={styles.itemEmoji}>
+                        {item.product.icon}
+                      </Typography>
+                    )}
                     <View style={styles.itemMeta}>
                       <Typography variant="bodySmall" style={{ fontWeight: 'bold' }}>
                         {item.product.name}
@@ -300,6 +309,12 @@ const styles = StyleSheet.create({
   },
   itemEmoji: {
     fontSize: 26,
+    marginRight: gap.md,
+  },
+  itemImage: {
+    width: 48,
+    height: 48,
+    borderRadius: borderRadius.sm,
     marginRight: gap.md,
   },
   itemMeta: {

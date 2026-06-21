@@ -2,6 +2,7 @@ import { StyleSheet } from 'react-native';
 import { AppTheme } from '../../design-system/themes/themes';
 import { inset, gap, screenPadding } from '../../design-system/tokens/spacing';
 import { borderRadius, borderWidth } from '../../design-system/tokens/shape';
+import { fontFamily } from '../../design-system/tokens/typography';
 
 export const getStyles = (theme: AppTheme) =>
   StyleSheet.create({
@@ -12,7 +13,7 @@ export const getStyles = (theme: AppTheme) =>
       paddingHorizontal: screenPadding.horizontal * 1.5,
     },
     title: {
-      fontFamily: 'Inter_800ExtraBold',
+      fontFamily: fontFamily.bold,
       marginTop: inset.base,
       marginBottom: inset.xs,
     },

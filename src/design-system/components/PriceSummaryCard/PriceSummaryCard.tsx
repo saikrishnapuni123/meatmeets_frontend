@@ -6,6 +6,7 @@ import { Card } from '../Card';
 import { useTheme } from '../../themes/ThemeContext';
 import { borderRadius, borderWidth } from '../../tokens/shape';
 import { spacing } from '../../tokens/spacing';
+import { fontFamily } from '../../tokens/typography';
 
 export interface PriceSummaryCardProps {
   subtotal: number;
@@ -85,7 +86,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   title: {
-    fontFamily: 'Inter_800ExtraBold',
+    fontFamily: fontFamily.bold,
     marginBottom: spacing[3],
   },
   row: {

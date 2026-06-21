@@ -5,6 +5,7 @@ import { Typography } from '../Typography';
 import { useTheme } from '../../themes/ThemeContext';
 import { palette } from '../../tokens/colors';
 import { borderRadius, borderWidth, shadows } from '../../tokens/shape';
+import { fontFamily } from '../../tokens/typography';
 
 export interface TrackingMapProps {
   deliveryLatitude: number;
@@ -165,7 +166,7 @@ const styles = StyleSheet.create({
   pinLabel: {
     fontSize: 9,
     marginTop: 2,
-    fontFamily: 'Inter_700Bold',
+    fontFamily: fontFamily.bold,
     textShadowColor: 'rgba(255, 255, 255, 0.8)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,

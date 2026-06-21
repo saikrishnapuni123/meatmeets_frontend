@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { palette } from '../../../design-system/tokens/colors';
 import { spacing, screenPadding } from '../../../design-system/tokens/spacing';
+import { fontFamily } from '../../../design-system/tokens/typography';
 
 export const styles = StyleSheet.create({
   container: {
@@ -22,7 +23,7 @@ export const styles = StyleSheet.create({
     marginBottom: spacing[6],
   },
   title: {
-    fontFamily: 'Inter_800ExtraBold',
+    fontFamily: fontFamily.bold,
     marginBottom: spacing[1.5],
   },
   subtitle: {
@@ -47,7 +48,7 @@ export const styles = StyleSheet.create({
     marginRight: 4,
   },
   countryCode: {
-    fontFamily: 'Inter_600SemiBold',
+    fontFamily: fontFamily.semiBold,
     marginRight: 8,
   },
   dividerLine: {
@@ -61,7 +62,7 @@ export const styles = StyleSheet.create({
   },
   errorText: {
     marginTop: spacing[1.5],
-    fontFamily: 'Inter_500Medium',
+    fontFamily: fontFamily.medium,
   },
   termsText: {
     marginTop: spacing[4],
@@ -78,6 +79,6 @@ export const styles = StyleSheet.create({
     paddingVertical: spacing[2],
   },
   loginBold: {
-    fontFamily: 'Inter_700Bold',
+    fontFamily: fontFamily.bold,
   },
 });

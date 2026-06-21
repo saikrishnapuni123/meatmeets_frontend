@@ -2,6 +2,7 @@ import { StyleSheet } from 'react-native';
 import { palette } from '../../../design-system/tokens/colors';
 import { spacing, screenPadding } from '../../../design-system/tokens/spacing';
 import { borderRadius, shadows } from '../../../design-system/tokens/shape';
+import { fontFamily } from '../../../design-system/tokens/typography';
 
 export const styles = StyleSheet.create({
   container: {
@@ -31,14 +32,14 @@ export const styles = StyleSheet.create({
     marginBottom: spacing[6],
   },
   title: {
-    fontFamily: 'Inter_800ExtraBold',
+    fontFamily: fontFamily.bold,
     marginBottom: spacing[2],
   },
   subtitle: {
     lineHeight: 20,
   },
   phoneNumber: {
-    fontFamily: 'Inter_700Bold',
+    fontFamily: fontFamily.bold,
     marginTop: spacing[1],
   },
   testHintBox: {
@@ -53,7 +54,7 @@ export const styles = StyleSheet.create({
     lineHeight: 18,
   },
   boldText: {
-    fontFamily: 'Inter_700Bold',
+    fontFamily: fontFamily.bold,
   },
   otpContainer: {
     flexDirection: 'row',
@@ -67,7 +68,7 @@ export const styles = StyleSheet.create({
     borderRadius: borderRadius.md,
     borderWidth: 1.5,
     fontSize: 22,
-    fontFamily: 'Inter_700Bold',
+    fontFamily: fontFamily.bold,
     color: palette.neutral900,
     shadowColor: '#1C1410',
     shadowOffset: { width: 0, height: 2 },
@@ -76,7 +77,7 @@ export const styles = StyleSheet.create({
     elevation: 2,
   },
   errorText: {
-    fontFamily: 'Inter_500Medium',
+    fontFamily: fontFamily.medium,
     marginBottom: spacing[4],
   },
   timerContainer: {
@@ -85,14 +86,14 @@ export const styles = StyleSheet.create({
     marginVertical: spacing[4],
   },
   timerBold: {
-    fontFamily: 'Inter_700Bold',
+    fontFamily: fontFamily.bold,
   },
   resendBtn: {
     paddingVertical: spacing[1.5],
     paddingHorizontal: spacing[4],
   },
   resendText: {
-    fontFamily: 'Inter_700Bold',
+    fontFamily: fontFamily.bold,
   },
   verifyButton: {
     width: '100%',

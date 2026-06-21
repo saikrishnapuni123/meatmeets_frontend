@@ -3,6 +3,7 @@ import { View, TouchableOpacity, StyleSheet, StyleProp, ViewStyle } from 'react-
 import { Typography } from '../Typography';
 import { useTheme } from '../../themes/ThemeContext';
 import { borderRadius, borderWidth } from '../../tokens/shape';
+import { fontFamily } from '../../tokens/typography';
 
 export interface WeightSelectorProps {
   weights?: string[];
@@ -67,6 +68,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   optionText: {
-    fontFamily: 'Inter_700Bold',
+    fontFamily: fontFamily.bold,
   },
 });

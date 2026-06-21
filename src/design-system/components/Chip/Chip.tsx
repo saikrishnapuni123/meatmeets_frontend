@@ -4,6 +4,7 @@ import { Typography } from '../Typography';
 import { useTheme } from '../../themes/ThemeContext';
 import { borderRadius, borderWidth } from '../../tokens/shape';
 import { spacing } from '../../tokens/spacing';
+import { fontFamily } from '../../tokens/typography';
 
 export interface ChipProps {
   label: string;
@@ -71,6 +72,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   text: {
-    fontFamily: 'Inter_600SemiBold',
+    fontFamily: fontFamily.semiBold,
   },
 });

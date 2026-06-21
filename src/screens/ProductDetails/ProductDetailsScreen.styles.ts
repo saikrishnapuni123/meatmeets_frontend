@@ -3,6 +3,7 @@ import { AppTheme } from '../../design-system/themes/themes';
 import { inset, gap, screenPadding } from '../../design-system/tokens/spacing';
 import { borderRadius, borderWidth, shadows } from '../../design-system/tokens/shape';
 import { palette } from '../../design-system/tokens/colors';
+import { fontFamily } from '../../design-system/tokens/typography';
 
 const { width } = Dimensions.get('window');
 const GALLERY_HEIGHT = 280;
@@ -82,7 +83,7 @@ export const getStyles = (theme: AppTheme) =>
       marginBottom: inset.xs,
     },
     productTitle: {
-      fontFamily: 'Inter_800ExtraBold',
+      fontFamily: fontFamily.bold,
       marginTop: inset.xs,
     },
     ratingRow: {
@@ -91,7 +92,7 @@ export const getStyles = (theme: AppTheme) =>
       marginTop: inset.sm,
     },
     ratingBold: {
-      fontFamily: 'Inter_700Bold',
+      fontFamily: fontFamily.bold,
       marginLeft: 4,
     },
     reviewsCount: {
@@ -103,7 +104,7 @@ export const getStyles = (theme: AppTheme) =>
     },
     // Weight Selector
     sectionLabel: {
-      fontFamily: 'Inter_800ExtraBold',
+      fontFamily: fontFamily.bold,
       marginBottom: inset.sm,
     },
     weightSelectorRow: {
@@ -120,7 +121,7 @@ export const getStyles = (theme: AppTheme) =>
       justifyContent: 'center',
     },
     weightOptionText: {
-      fontFamily: 'Inter_700Bold',
+      fontFamily: fontFamily.bold,
     },
     // Price Row
     priceRow: {
@@ -129,7 +130,7 @@ export const getStyles = (theme: AppTheme) =>
       marginTop: inset.md,
     },
     currentPrice: {
-      fontFamily: 'Inter_800ExtraBold',
+      fontFamily: fontFamily.bold,
       fontSize: 24,
       marginRight: inset.sm,
     },
@@ -159,7 +160,7 @@ export const getStyles = (theme: AppTheme) =>
       flex: 1,
     },
     nutritionVal: {
-      fontFamily: 'Inter_700Bold',
+      fontFamily: fontFamily.bold,
       fontSize: 16,
       marginTop: 2,
     },
@@ -188,7 +189,7 @@ export const getStyles = (theme: AppTheme) =>
       marginBottom: inset.sm,
     },
     similarName: {
-      fontFamily: 'Inter_700Bold',
+      fontFamily: fontFamily.bold,
       fontSize: 13,
     },
     similarPriceRow: {
@@ -198,7 +199,7 @@ export const getStyles = (theme: AppTheme) =>
       marginTop: inset.sm,
     },
     similarPrice: {
-      fontFamily: 'Inter_700Bold',
+      fontFamily: fontFamily.bold,
       fontSize: 13,
     },
     similarAddBtn: {
@@ -230,7 +231,7 @@ export const getStyles = (theme: AppTheme) =>
       fontSize: 11,
     },
     footerPriceVal: {
-      fontFamily: 'Inter_800ExtraBold',
+      fontFamily: fontFamily.bold,
       fontSize: 22,
       marginTop: 2,
     },
@@ -258,7 +259,7 @@ export const getStyles = (theme: AppTheme) =>
       marginHorizontal: inset.md,
       minWidth: 20,
       textAlign: 'center',
-      fontFamily: 'Inter_700Bold',
+      fontFamily: fontFamily.bold,
     },
     addToCartBtn: {
       height: 50,

@@ -7,6 +7,7 @@ import { Card } from '../Card';
 import { useTheme } from '../../themes/ThemeContext';
 import { borderRadius, borderWidth } from '../../tokens/shape';
 import { spacing } from '../../tokens/spacing';
+import { fontFamily } from '../../tokens/typography';
 import { PRODUCT_IMAGES } from '../../../context/ProductImageMapping';
 
 const { width } = Dimensions.get('window');
@@ -121,7 +122,7 @@ const styles = StyleSheet.create({
     marginTop: spacing[1],
   },
   productName: {
-    fontFamily: 'Inter_700Bold',
+    fontFamily: fontFamily.bold,
   },
   ratingRow: {
     flexDirection: 'row',
@@ -129,7 +130,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   ratingText: {
-    fontFamily: 'Inter_600SemiBold',
+    fontFamily: fontFamily.semiBold,
     marginLeft: 2,
   },
   priceRow: {

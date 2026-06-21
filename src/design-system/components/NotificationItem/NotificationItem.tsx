@@ -7,6 +7,7 @@ import { useTheme } from '../../themes/ThemeContext';
 import { palette } from '../../tokens/colors';
 import { borderRadius, borderWidth } from '../../tokens/shape';
 import { spacing } from '../../tokens/spacing';
+import { fontFamily } from '../../tokens/typography';
 
 export interface NotificationType {
   id: string;
@@ -131,7 +132,7 @@ const styles = StyleSheet.create({
     marginRight: spacing[1],
   },
   title: {
-    fontFamily: 'Inter_700Bold',
+    fontFamily: fontFamily.bold,
   },
   dismissBtn: {
     padding: spacing[2],

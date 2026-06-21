@@ -5,6 +5,7 @@ import { Typography } from '../Typography';
 import { palette } from '../../tokens/colors';
 import { borderRadius } from '../../tokens/shape';
 import { useTheme } from '../../themes/ThemeContext';
+import { fontFamily } from '../../tokens/typography';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const CAROUSEL_WIDTH = SCREEN_WIDTH - 32;
@@ -76,7 +77,7 @@ export const BannerCarousel: React.FC<BannerCarouselProps> = ({
           >
             <View style={[styles.bannerGlow, { backgroundColor: item.glow }]} />
             <View style={styles.bannerTextContainer}>
-              <Typography variant="overline" color="primary" style={{ fontFamily: 'Inter_700Bold' }}>
+              <Typography variant="overline" color="primary" style={{ fontFamily: fontFamily.bold }}>
                 {item.promo}
               </Typography>
               <Typography variant="h2" color="textPrimary" style={styles.bannerTitle}>

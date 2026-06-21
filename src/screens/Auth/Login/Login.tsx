@@ -18,6 +18,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 
 import { palette } from '../../../design-system/tokens/colors';
+import { fontFamily } from '../../../design-system/tokens/typography';
 import { Typography, Input, Button } from '../../../design-system/components';
 import { AuthStackParamList } from '../../../navigation/types';
 import { styles } from './Login.styles';
@@ -131,7 +132,7 @@ export default function LoginScreen() {
             <TouchableOpacity onPress={handleForgotRedirect} style={styles.forgotLink}>
               <Typography variant="bodySmall" color="textSecondary" align="center">
                 Need admin password recovery?{' '}
-                <Text style={{ color: palette.brand500, fontFamily: 'Inter_700Bold' }}>
+                <Text style={{ color: palette.brand500, fontFamily: fontFamily.bold }}>
                   Click here
                 </Text>
               </Typography>

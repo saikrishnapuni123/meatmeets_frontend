@@ -5,6 +5,7 @@ import { Typography } from '../Typography';
 import { useTheme } from '../../themes/ThemeContext';
 import { palette } from '../../tokens/colors';
 import { borderRadius } from '../../tokens/shape';
+import { fontFamily } from '../../tokens/typography';
 
 export interface AvatarProps {
   source?: string;
@@ -49,7 +50,7 @@ export const Avatar: React.FC<AvatarProps> = ({
         <Typography
           variant="h3"
           color="primary"
-          style={{ fontSize: size * 0.38, fontFamily: 'Inter_700Bold' }}
+          style={{ fontSize: size * 0.38, fontFamily: fontFamily.bold }}
         >
           {initials}
         </Typography>

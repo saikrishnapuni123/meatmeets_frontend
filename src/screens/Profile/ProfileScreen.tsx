@@ -20,6 +20,7 @@ import {
   Button,
   Card,
   Badge,
+  ListItem,
 } from '../../design-system/components';
 import { spacing, inset, screenPadding, gap } from '../../design-system/tokens/spacing';
 import { borderRadius, borderWidth } from '../../design-system/tokens/shape';
@@ -122,38 +123,21 @@ export default function ProfileScreen() {
             const isLast = index === menuItems.length - 1;
             return (
               <React.Fragment key={item.label}>
-                <TouchableOpacity
-                  activeOpacity={0.7}
+                <ListItem
+                  title={item.label}
+                  iconName={item.icon as any}
+                  noIconBackground
+                  rightComponent={
+                    item.badgeCount !== undefined && item.badgeCount > 0 ? (
+                      <View style={[styles.redDot, { backgroundColor: theme.colors.error }]} />
+                    ) : undefined
+                  }
                   onPress={
                     item.onPress
                       ? item.onPress
                       : () => item.route && navigation.navigate(item.route)
                   }
-                  style={styles.menuRow}
-                >
-                  <View style={styles.menuLeft}>
-                    <Ionicons
-                      name={item.icon as any}
-                      size={22}
-                      color={theme.colors.primary}
-                      style={styles.menuIcon}
-                    />
-                    <Typography variant="body" color="textPrimary">
-                      {item.label}
-                    </Typography>
-                  </View>
-
-                  <View style={styles.menuRight}>
-                    {item.badgeCount !== undefined && item.badgeCount > 0 && (
-                      <View style={[styles.redDot, { backgroundColor: theme.colors.error }]} />
-                    )}
-                    <Ionicons
-                      name="chevron-forward"
-                      size={18}
-                      color={theme.colors.textDisabled}
-                    />
-                  </View>
-                </TouchableOpacity>
+                />
                 {!isLast && <Divider />}
               </React.Fragment>
             );
@@ -209,26 +193,6 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.md,
     padding: 0,
     overflow: 'hidden',
-  },
-  menuRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: inset.base,
-    paddingHorizontal: inset.md,
-  },
-  menuLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  menuIcon: {
-    marginRight: gap.base,
-    width: 24,
-    textAlign: 'center',
-  },
-  menuRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
   },
   redDot: {
     width: 8,

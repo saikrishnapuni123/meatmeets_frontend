@@ -2,6 +2,7 @@ import { StyleSheet, Dimensions } from 'react-native';
 import { palette } from '../../../design-system/tokens/colors';
 import { borderRadius, shadows } from '../../../design-system/tokens/shape';
 import { spacing, screenPadding } from '../../../design-system/tokens/spacing';
+import { fontFamily } from '../../../design-system/tokens/typography';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -54,7 +55,7 @@ export const ill = StyleSheet.create({
   },
   badgeText: {
     fontSize: 9,
-    fontFamily: 'Inter_700Bold',
+    fontFamily: fontFamily.bold,
     letterSpacing: 0.5,
   },
   forkKnifeContainer: {
@@ -158,7 +159,7 @@ export const styles = StyleSheet.create({
     flex: 1,
   },
   logoText: {
-    fontFamily: 'Inter_800ExtraBold',
+    fontFamily: fontFamily.bold,
   },
   skipButton: {
     paddingVertical: spacing[2],
@@ -182,7 +183,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: spacing[2],
   },
   slideTitle: {
-    fontFamily: 'Inter_800ExtraBold',
+    fontFamily: fontFamily.bold,
     marginBottom: spacing[3],
     color: palette.neutral900,
   },
@@ -214,7 +215,7 @@ export const styles = StyleSheet.create({
     paddingVertical: spacing[2],
   },
   loginBold: {
-    fontFamily: 'Inter_700Bold',
+    fontFamily: fontFamily.bold,
   },
   spacer: {
     height: 36,

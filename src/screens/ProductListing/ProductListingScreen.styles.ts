@@ -2,6 +2,7 @@ import { StyleSheet, Dimensions } from 'react-native';
 import { AppTheme } from '../../design-system/themes/themes';
 import { inset, gap, screenPadding } from '../../design-system/tokens/spacing';
 import { borderRadius, borderWidth } from '../../design-system/tokens/shape';
+import { fontFamily } from '../../design-system/tokens/typography';
 
 const { width } = Dimensions.get('window');
 
@@ -27,7 +28,7 @@ export const getStyles = (theme: AppTheme) =>
       marginRight: gap.sm,
     },
     categoryText: {
-      fontFamily: 'Inter_600SemiBold',
+      fontFamily: fontFamily.semiBold,
       fontSize: 13,
     },
     sortRow: {
@@ -48,7 +49,7 @@ export const getStyles = (theme: AppTheme) =>
     },
     sortOptionText: {
       fontSize: 12,
-      fontFamily: 'Inter_500Medium',
+      fontFamily: fontFamily.medium,
     },
     scrollContent: {
       paddingTop: inset.md,
@@ -86,7 +87,7 @@ export const getStyles = (theme: AppTheme) =>
       marginTop: inset.xs,
     },
     productName: {
-      fontFamily: 'Inter_700Bold',
+      fontFamily: fontFamily.bold,
     },
     ratingRow: {
       flexDirection: 'row',
@@ -94,7 +95,7 @@ export const getStyles = (theme: AppTheme) =>
       marginTop: 4,
     },
     ratingText: {
-      fontFamily: 'Inter_600SemiBold',
+      fontFamily: fontFamily.semiBold,
       marginLeft: 2,
     },
     priceRow: {
@@ -175,7 +176,7 @@ export const getStyles = (theme: AppTheme) =>
       marginBottom: inset.md,
     },
     emptyTitle: {
-      fontFamily: 'Inter_800ExtraBold',
+      fontFamily: fontFamily.bold,
     },
     emptySubtitle: {
       textAlign: 'center',

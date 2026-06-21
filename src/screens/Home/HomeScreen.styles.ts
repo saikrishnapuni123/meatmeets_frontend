@@ -2,6 +2,7 @@ import { StyleSheet } from 'react-native';
 import { AppTheme } from '../../design-system/themes/themes';
 import { inset, screenPadding } from '../../design-system/tokens/spacing';
 import { borderWidth } from '../../design-system/tokens/shape';
+import { fontFamily } from '../../design-system/tokens/typography';
 
 export const getStyles = (theme: AppTheme) =>
   StyleSheet.create({
@@ -18,7 +19,7 @@ export const getStyles = (theme: AppTheme) =>
       borderBottomWidth: borderWidth.thin,
     },
     logoText: {
-      fontFamily: 'Inter_900Black',
+      fontFamily: fontFamily.black,
       fontSize: 24,
       letterSpacing: -0.8,
     },
@@ -36,7 +37,7 @@ export const getStyles = (theme: AppTheme) =>
       marginBottom: inset.xs,
     },
     greetingTitle: {
-      fontFamily: 'Inter_800ExtraBold',
+      fontFamily: fontFamily.bold,
       fontSize: 22,
     },
     greetingSubtitle: {
@@ -51,7 +52,7 @@ export const getStyles = (theme: AppTheme) =>
       marginBottom: inset.md,
     },
     sectionTitle: {
-      fontFamily: 'Inter_800ExtraBold',
+      fontFamily: fontFamily.bold,
       fontSize: 18,
     },
     gridContainer: {
