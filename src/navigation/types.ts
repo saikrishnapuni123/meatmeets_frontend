@@ -30,7 +30,7 @@ export type ProfileStackParamList = {
   Profile: undefined;
   EditProfile: undefined;
   AddressList: undefined;
-  AddAddress: undefined;
+  AddAddress: { fromCheckout?: boolean } | undefined;
   EditAddress: { addressId: string };
   OrderHistory: undefined;
   OrderDetail: { orderId: string };

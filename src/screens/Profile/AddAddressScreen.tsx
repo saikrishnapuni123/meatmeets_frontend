@@ -9,7 +9,7 @@ import {
   Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ProfileStackParamList } from '../../navigation/types';
 import { useTheme } from '../../design-system/themes/ThemeContext';
@@ -27,6 +27,7 @@ import { borderRadius, borderWidth } from '../../design-system/tokens/shape';
 export default function AddAddressScreen() {
   const { theme } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<ProfileStackParamList>>();
+  const route = useRoute<RouteProp<ProfileStackParamList, 'AddAddress'>>();
   const { addAddress } = useApp();
 
   const [label, setLabel] = useState<'Home' | 'Work' | 'Other'>('Home');
@@ -93,7 +94,16 @@ export default function AddAddressScreen() {
     });
 
     Alert.alert('Success', 'Address added successfully!', [
-      { text: 'OK', onPress: () => navigation.goBack() }
+      {
+        text: 'OK',
+        onPress: () => {
+          if (route.params?.fromCheckout) {
+            (navigation as any).navigate('CartTab', { screen: 'Checkout' });
+          } else {
+            navigation.goBack();
+          }
+        }
+      }
     ]);
   };
 
@@ -102,7 +112,16 @@ export default function AddAddressScreen() {
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       {/* Header */}
-      <StackScreenHeader title="Add New Address" />
+      <StackScreenHeader
+        title="Add New Address"
+        onBackPress={() => {
+          if (route.params?.fromCheckout) {
+            (navigation as any).navigate('CartTab', { screen: 'Checkout' });
+          } else {
+            navigation.goBack();
+          }
+        }}
+      />
 
       <ScrollView
         showsVerticalScrollIndicator={false}

@@ -35,7 +35,6 @@ export default function CheckoutScreen({ route, navigation }: Props) {
   const {
     cart,
     addresses,
-    addAddress,
     placeOrder,
     user,
   } = useApp();
@@ -52,19 +51,17 @@ export default function CheckoutScreen({ route, navigation }: Props) {
 
   // Modals
   const [showAddressModal, setShowAddressModal] = useState(false);
-  const [showNewAddressModal, setShowNewAddressModal] = useState(false);
   const [showRazorpayModal, setShowRazorpayModal] = useState(false);
-
-  // Address Form State
-  const [newLabel, setNewLabel] = useState('');
-  const [newStreet, setNewStreet] = useState('');
-  const [newCity, setNewCity] = useState('');
-  const [newZip, setNewZip] = useState('');
 
   // Set default address on mount
   useEffect(() => {
     if (addresses.length > 0) {
-      setSelectedAddressId(addresses[0].id);
+      if (!selectedAddressId || !addresses.some((a) => a.id === selectedAddressId)) {
+        // Automatically select the newly created address, which is appended at the end
+        setSelectedAddressId(addresses[addresses.length - 1].id);
+      }
+    } else {
+      setSelectedAddressId('');
     }
   }, [addresses]);
 
@@ -74,35 +71,6 @@ export default function CheckoutScreen({ route, navigation }: Props) {
   const subtotal = cart.reduce((acc, item) => acc + item.product.price * 10 * item.quantity, 0);
   const deliveryFee = subtotal > 1000 || subtotal === 0 ? 0 : 40;
   const total = Math.max(0, subtotal + deliveryFee - couponDiscount);
-
-  // ── Address Handlers ──────────────────────────
-  const handleAddNewAddress = () => {
-    if (!newLabel || !newStreet || !newCity || !newZip) {
-      alert('Please fill out all address fields.');
-      return;
-    }
-    
-    // Add address in AppContext
-    const addressDetails = {
-      label: ((newLabel === 'Home' || newLabel === 'Work' || newLabel === 'Other') ? newLabel : 'Home') as 'Home' | 'Work' | 'Other',
-      recipientName: user.name,
-      phone: user.phone,
-      addressLine1: newStreet,
-      pincode: newZip,
-      city: newCity,
-      state: 'Telangana', // default mock state
-      isDefault: false,
-    };
-    
-    addAddress(addressDetails);
-    
-    // Reset state & close
-    setNewLabel('');
-    setNewStreet('');
-    setNewCity('');
-    setNewZip('');
-    setShowNewAddressModal(false);
-  };
 
   // ── Checkout / Razorpay Flow ─────────────────
   const handlePlaceOrder = () => {
@@ -162,7 +130,12 @@ export default function CheckoutScreen({ route, navigation }: Props) {
             <Button
               title="+ Add New"
               variant="secondary"
-              onPress={() => setShowNewAddressModal(true)}
+              onPress={() => {
+                navigation.getParent()?.navigate('ProfileTab', {
+                  screen: 'AddAddress',
+                  params: { fromCheckout: true },
+                });
+              }}
               style={{ height: 32, paddingHorizontal: 12 }}
               textStyle={{ fontSize: fontSize.sm }}
             />
@@ -306,58 +279,7 @@ export default function CheckoutScreen({ route, navigation }: Props) {
         </View>
       </Modal>
 
-      {/* ────────────────── ADD NEW ADDRESS MODAL ────────────────── */}
-      <Modal
-        visible={showNewAddressModal}
-        animationType="slide"
-        transparent
-        onRequestClose={() => setShowNewAddressModal(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { backgroundColor: theme.colors.surface }]}>
-            <View style={styles.modalHeader}>
-              <Typography variant="h3">Add New Address</Typography>
-              <TouchableOpacity onPress={() => setShowNewAddressModal(false)}>
-                <Ionicons name="close" size={24} color={theme.colors.textPrimary} />
-              </TouchableOpacity>
-            </View>
 
-            <ScrollView keyboardShouldPersistTaps="handled">
-              <Input
-                placeholder="Label (e.g. Home, Office, Gym)"
-                value={newLabel}
-                onChangeText={setNewLabel}
-                containerStyle={styles.formInput}
-              />
-              <Input
-                placeholder="Street Address"
-                value={newStreet}
-                onChangeText={setNewStreet}
-                containerStyle={styles.formInput}
-              />
-              <Input
-                placeholder="City"
-                value={newCity}
-                onChangeText={setNewCity}
-                containerStyle={styles.formInput}
-              />
-              <Input
-                placeholder="Zip Code"
-                value={newZip}
-                onChangeText={setNewZip}
-                keyboardType="numeric"
-                containerStyle={styles.formInput}
-              />
-              
-              <Button
-                title="Save Address"
-                onPress={handleAddNewAddress}
-                style={{ marginTop: 8, height: 48 }}
-              />
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
 
       {/* ────────────────── RAZORPAY SIMULATOR SHEET ────────────────── */}
       <Modal
