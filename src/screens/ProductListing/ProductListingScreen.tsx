@@ -23,6 +23,7 @@ import {
   ProductCard,
   ProductCardSkeleton,
   EmptyState,
+  StackScreenHeader,
 } from '../../design-system/components';
 import { HomeStackParamList } from '../../navigation/types';
 import { getStyles } from './ProductListingScreen.styles';
@@ -136,18 +137,9 @@ export default function ProductListingScreen() {
       <StatusBar barStyle="dark-content" backgroundColor={theme.colors.background} />
 
       {/* Header bar */}
-      <View style={[styles.header, { borderBottomColor: theme.colors.border }]}>
-        <TouchableOpacity
-          style={[styles.backButton, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}
-          onPress={() => navigation.goBack()}
-          activeOpacity={0.7}
-        >
-          <Ionicons name="arrow-back" size={20} color={theme.colors.textPrimary} />
-        </TouchableOpacity>
-        <Typography variant="h2" style={styles.headerTitle}>
-          {selectedCategory !== 'All' ? `${selectedCategory} Cuts` : categoryName || 'All Products'}
-        </Typography>
-      </View>
+      <StackScreenHeader
+        title={selectedCategory !== 'All' ? `${selectedCategory} Cuts` : categoryName || 'All Products'}
+      />
 
       {/* Filter / Sort Row */}
       <View style={styles.filterSortContainer}>

@@ -18,6 +18,7 @@ import {
   Typography,
   EmptyState,
   Badge,
+  StackScreenHeader,
 } from '../../design-system/components';
 import { spacing, inset, screenPadding, gap } from '../../design-system/tokens/spacing';
 import { borderRadius, borderWidth } from '../../design-system/tokens/shape';
@@ -89,38 +90,32 @@ export default function NotificationsScreen() {
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       {/* Header */}
-      <View style={[styles.header, { borderBottomColor: theme.colors.border }]}>
-        <View style={styles.headerLeft}>
-          <TouchableOpacity
-            activeOpacity={0.7}
-            onPress={() => navigation.goBack()}
-            style={styles.backButton}
-          >
-            <Ionicons name="chevron-back" size={24} color={theme.colors.textPrimary} />
-          </TouchableOpacity>
-          <Typography variant="h2" style={{ marginLeft: gap.sm }}>
-            Notifications
-          </Typography>
-          {unreadCount > 0 && (
-            <Badge
-              label={`${unreadCount} unread`}
-              variant="error"
-              style={{ marginLeft: gap.sm }}
-            />
-          )}
-        </View>
-
-        {unreadCount > 0 && (
-          <TouchableOpacity
-            activeOpacity={0.7}
-            onPress={markAllNotificationsRead}
-          >
-            <Typography variant="bodySmall" color="primary" style={{ fontWeight: '600' }}>
-              Mark all read
-            </Typography>
-          </TouchableOpacity>
-        )}
-      </View>
+      <StackScreenHeader
+        title={
+          <>
+            <Typography variant="h3">Notifications</Typography>
+            {unreadCount > 0 && (
+              <Badge
+                label={`${unreadCount} unread`}
+                variant="error"
+                style={{ marginLeft: gap.sm }}
+              />
+            )}
+          </>
+        }
+        rightComponent={
+          unreadCount > 0 ? (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={markAllNotificationsRead}
+            >
+              <Typography variant="bodySmall" color="primary" style={{ fontWeight: '600' }}>
+                Mark all read
+              </Typography>
+            </TouchableOpacity>
+          ) : undefined
+        }
+      />
 
       {/* Section List */}
       {notifications.length === 0 ? (
@@ -167,22 +162,6 @@ export default function NotificationsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: screenPadding.horizontal,
-    paddingTop: 56,
-    paddingBottom: inset.base,
-    borderBottomWidth: borderWidth.thin,
-  },
-  headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  backButton: {
-    padding: 4,
   },
   sectionHeader: {
     flexDirection: 'row',

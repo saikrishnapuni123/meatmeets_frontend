@@ -9,18 +9,7 @@ export const getStyles = (theme: AppTheme) =>
     container: {
       flex: 1,
     },
-    header: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      paddingHorizontal: screenPadding.horizontal,
-      paddingTop: 60,
-      paddingBottom: inset.base,
-      borderBottomWidth: borderWidth.thin,
-    },
-    backButton: {
-      marginRight: gap.md,
-      padding: inset.xs,
-    },
+
     scrollContent: {
       paddingBottom: 220,
       paddingHorizontal: screenPadding.horizontal,
@@ -58,11 +47,7 @@ export const getStyles = (theme: AppTheme) =>
       alignItems: 'center',
       marginVertical: 4,
     },
-    notesInput: {
-      height: 70,
-      textAlignVertical: 'top',
-      paddingTop: inset.sm,
-    },
+
     footer: {
       position: 'absolute',
       bottom: 0,

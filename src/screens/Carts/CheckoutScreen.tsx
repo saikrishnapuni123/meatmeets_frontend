@@ -22,6 +22,7 @@ import {
   PriceSummaryCard,
   Avatar,
   Divider,
+  StackScreenHeader,
 } from '../../design-system/components';
 import { getStyles } from './CheckoutScreen.styles';
 import { fontSize } from '../../design-system/tokens/typography';
@@ -46,7 +47,6 @@ export default function CheckoutScreen({ route, navigation }: Props) {
 
   // ── States ────────────────────────────────────
   const [selectedAddressId, setSelectedAddressId] = useState<string>('');
-  const [notes, setNotes] = useState('');
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
   const [orderError, setOrderError] = useState('');
 
@@ -152,16 +152,7 @@ export default function CheckoutScreen({ route, navigation }: Props) {
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       {/* Header */}
-      <View style={[styles.header, { borderBottomColor: theme.colors.border }]}>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={styles.backButton}
-          activeOpacity={0.7}
-        >
-          <Ionicons name="arrow-back" size={24} color={theme.colors.textPrimary} />
-        </TouchableOpacity>
-        <Typography variant="h2">Checkout</Typography>
-      </View>
+      <StackScreenHeader title="Checkout" />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Delivery Address Section */}
@@ -238,20 +229,7 @@ export default function CheckoutScreen({ route, navigation }: Props) {
           />
         </View>
 
-        {/* Notes input */}
-        <Card style={styles.sectionCard} elevation="none">
-          <Typography variant="body" color="textSecondary" style={{ fontWeight: '600', marginBottom: 8 }}>
-            Add Delivery Notes (Optional)
-          </Typography>
-          <Input
-            placeholder="E.g., Leave with security guard, ring bell, call on arrival..."
-            value={notes}
-            onChangeText={setNotes}
-            multiline
-            numberOfLines={2}
-            style={styles.notesInput}
-          />
-        </Card>
+
 
         {/* Error message */}
         {orderError ? (

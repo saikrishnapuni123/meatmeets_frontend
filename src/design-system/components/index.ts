@@ -25,3 +25,4 @@ export * from './NotificationItem';
 export * from './PriceSummaryCard';
 export * from './CartItem';
 export * from './TrackingMap';
+export * from './Header';

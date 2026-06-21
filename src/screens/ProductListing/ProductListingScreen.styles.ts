@@ -10,27 +10,6 @@ export const getStyles = (theme: AppTheme) =>
     container: {
       flex: 1,
     },
-    header: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      paddingHorizontal: screenPadding.horizontal,
-      paddingTop: 54,
-      paddingBottom: inset.md,
-      borderBottomWidth: borderWidth.thin,
-    },
-    backButton: {
-      width: 40,
-      height: 40,
-      borderRadius: 20,
-      borderWidth: borderWidth.thin,
-      alignItems: 'center',
-      justifyContent: 'center',
-      marginRight: inset.md,
-    },
-    headerTitle: {
-      fontFamily: 'Inter_800ExtraBold',
-      fontSize: 20,
-    },
     filterSortContainer: {
       paddingVertical: inset.md,
       borderBottomWidth: borderWidth.thin,
