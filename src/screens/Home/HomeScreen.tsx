@@ -55,7 +55,7 @@ export default function HomeScreen() {
 
       {/* Header bar */}
       <View style={[styles.header, { borderBottomColor: theme.colors.border }]}>
-        <Typography variant="displayMedium" color="primary" style={styles.logoText}>
+        <Typography variant="h1" color="primary">
           MeatMeets
         </Typography>
 
