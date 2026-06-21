@@ -13,13 +13,14 @@ import {
   StatusBar,
   Text,
 } from 'react-native';
-import { useNavigation, useRoute, RouteProp, CommonActions } from '@react-navigation/native';
+import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 
 import { palette } from '../../../design-system/tokens/colors';
-import { Typography, Button, OTPInput } from '../../../design-system/components';
+import { Typography, Button, OTPInput, ConfirmDialog } from '../../../design-system/components';
 import { AuthStackParamList } from '../../../navigation/types';
+import { useApp } from '../../../context/AppContext';
 import { styles } from './OTPVerification.styles';
 
 type OTPRouteProp = RouteProp<AuthStackParamList, 'OTPVerification'>;
@@ -28,13 +29,15 @@ type OTPNavProp = NativeStackNavigationProp<AuthStackParamList, 'OTPVerification
 export default function OTPVerificationScreen() {
   const navigation = useNavigation<OTPNavProp>();
   const route = useRoute<OTPRouteProp>();
-  const { phone } = route.params;
+  const { phone, isSignup, name, email } = route.params;
+  const { login } = useApp();
 
   // ── States ────────────────────────────────────
   const [otp, setOtp] = useState('');
   const [countdown, setCountdown] = useState(45);
   const [isVerifying, setIsVerifying] = useState(false);
   const [error, setError] = useState('');
+  const [resendDialogVisible, setResendDialogVisible] = useState(false);
 
   // ── Countdown Timer Effect ────────────────────
   useEffect(() => {
@@ -53,12 +56,9 @@ export default function OTPVerificationScreen() {
     setTimeout(() => {
       if (code === '123456') {
         setIsVerifying(false);
-        navigation.dispatch(
-          CommonActions.reset({
-            index: 0,
-            routes: [{ name: 'MainTabs' }],
-          })
-        );
+        // Calling login() sets user.loggedIn = true in AppContext.
+        // RootNavigator automatically switches to MainTabs — no manual reset needed.
+        login(email || `${phone}@meatmeets.in`);
       } else {
         setIsVerifying(false);
         setError('Incorrect OTP. Try entering 123456 for testing.');
@@ -72,7 +72,7 @@ export default function OTPVerificationScreen() {
     setCountdown(45);
     setOtp('');
     setError('');
-    alert('A new OTP has been sent to ' + phone);
+    setResendDialogVisible(true);
   };
 
   const formattedTime = () => {
@@ -153,6 +153,21 @@ export default function OTPVerificationScreen() {
           />
         </ScrollView>
       </KeyboardAvoidingView>
+
+      {/* OTP Resent confirmation dialog */}
+      <ConfirmDialog
+        visible={resendDialogVisible}
+        title="OTP Sent"
+        message={`A new verification code has been sent to ${phone}.`}
+        iconName="checkmark-circle-outline"
+        iconVariant="success"
+        confirmAction={{
+          label: 'OK',
+          variant: 'primary',
+          onPress: () => setResendDialogVisible(false),
+        }}
+        onDismiss={() => setResendDialogVisible(false)}
+      />
     </SafeAreaView>
   );
 }

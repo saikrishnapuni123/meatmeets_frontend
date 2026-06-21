@@ -21,12 +21,14 @@ import { palette } from '../../../design-system/tokens/colors';
 import { fontFamily } from '../../../design-system/tokens/typography';
 import { Typography, Input, Button } from '../../../design-system/components';
 import { AuthStackParamList } from '../../../navigation/types';
+import { useApp } from '../../../context/AppContext';
 import { styles } from './Login.styles';
 
 type LoginNavProp = NativeStackNavigationProp<AuthStackParamList, 'Login'>;
 
 export default function LoginScreen() {
   const navigation = useNavigation<LoginNavProp>();
+  const { login } = useApp();
   const [phone, setPhone] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -53,7 +55,8 @@ export default function LoginScreen() {
     setGoogleLoading(true);
     setTimeout(() => {
       setGoogleLoading(false);
-      navigation.getParent()?.navigate('MainTabs');
+      // login() sets user.loggedIn = true; RootNavigator switches to MainTabs automatically.
+      login('google@meatmeets.in');
     }, 1500);
   };
 
