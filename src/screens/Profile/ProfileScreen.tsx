@@ -65,6 +65,12 @@ export default function ProfileScreen() {
       label: 'Help & Support',
       onPress: () => setHelpDialogVisible(true),
     },
+    {
+      icon: 'log-out-outline',
+      label: 'Log Out',
+      onPress: () => setLogoutDialogVisible(true),
+      isDestructive: true,
+    },
   ];
 
   return (
@@ -80,8 +86,8 @@ export default function ProfileScreen() {
       >
         {/* Profile Hero Card */}
         <Card
-          style={[styles.heroCard, { backgroundColor: theme.colors.primaryLight, borderColor: theme.colors.primary }]}
-          elevation="sm"
+          style={[styles.heroCard, { backgroundColor: theme.colors.backgroundAlt, borderWidth: 0 }]}
+          elevation="none"
         >
           <View style={styles.heroRow}>
             <Avatar
@@ -117,6 +123,7 @@ export default function ProfileScreen() {
                   title={item.label}
                   iconName={item.icon as any}
                   noIconBackground
+                  isDestructive={item.isDestructive}
                   rightComponent={
                     item.badgeCount !== undefined && item.badgeCount > 0 ? (
                       <View style={[styles.redDot, { backgroundColor: theme.colors.error }]} />
@@ -134,14 +141,7 @@ export default function ProfileScreen() {
           })}
         </Card>
 
-        {/* Logout Button */}
-        <Button
-          title="Log Out"
-          variant="outline"
-          onPress={() => setLogoutDialogVisible(true)}
-          style={[styles.logoutBtn, { borderColor: theme.colors.error }]}
-          textStyle={{ color: theme.colors.error }}
-        />
+
       </ScrollView>
 
       {/* Logout Confirm Dialog */}
@@ -201,7 +201,6 @@ const styles = StyleSheet.create({
   },
   heroCard: {
     borderRadius: borderRadius.lg,
-    borderWidth: borderWidth.base,
     padding: inset.lg,
     marginBottom: inset.lg,
   },
@@ -227,7 +226,5 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     marginRight: gap.sm,
   },
-  logoutBtn: {
-    marginTop: inset.lg,
-  },
+
 });
