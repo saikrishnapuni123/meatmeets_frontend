@@ -2,6 +2,7 @@ import { StyleSheet } from 'react-native';
 import { AppTheme } from '../../design-system/themes/themes';
 import { inset, gap, screenPadding } from '../../design-system/tokens/spacing';
 import { borderRadius, borderWidth } from '../../design-system/tokens/shape';
+import { fontSize } from '../../design-system/tokens/typography';
 
 export const getStyles = (theme: AppTheme) =>
   StyleSheet.create({
@@ -83,7 +84,7 @@ export const getStyles = (theme: AppTheme) =>
     },
     powerByText: {
       textAlign: 'center',
-      fontSize: 11,
+      fontSize: fontSize.xs,
       marginTop: 8,
     },
     // Modal styles
@@ -132,12 +133,12 @@ export const getStyles = (theme: AppTheme) =>
     razorpayLogo: {
       color: '#FFFFFF',
       fontWeight: '900',
-      fontSize: 18,
+      fontSize: fontSize.lg,
     },
     razorpayAmount: {
       color: '#FFFFFF',
       fontWeight: 'bold',
-      fontSize: 16,
+      fontSize: fontSize.base,
     },
     razorpayOptions: {
       marginVertical: inset.lg,

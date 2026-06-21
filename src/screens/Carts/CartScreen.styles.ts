@@ -2,6 +2,7 @@ import { StyleSheet, Platform } from 'react-native';
 import { AppTheme } from '../../design-system/themes/themes';
 import { inset, gap, screenPadding } from '../../design-system/tokens/spacing';
 import { borderRadius, borderWidth } from '../../design-system/tokens/shape';
+import { fontSize } from '../../design-system/tokens/typography';
 
 export const getStyles = (theme: AppTheme) =>
   StyleSheet.create({
@@ -11,6 +12,7 @@ export const getStyles = (theme: AppTheme) =>
     header: {
       flexDirection: 'row',
       alignItems: 'center',
+      justifyContent: 'space-between',
       paddingHorizontal: screenPadding.horizontal,
       paddingTop: 60,
       paddingBottom: inset.base,
@@ -21,6 +23,7 @@ export const getStyles = (theme: AppTheme) =>
       paddingVertical: inset.xs,
       borderRadius: borderRadius.full,
       marginLeft: gap.base,
+      alignSelf: 'center',
     },
     scrollContent: {
       paddingBottom: Platform.OS === 'ios' ? 260 : 230,
@@ -64,7 +67,7 @@ export const getStyles = (theme: AppTheme) =>
     },
     couponErrorText: {
       marginTop: inset.xs,
-      fontSize: 13,
+      fontSize: fontSize.sm,
       fontWeight: '500',
     },
     priceSummaryContainer: {

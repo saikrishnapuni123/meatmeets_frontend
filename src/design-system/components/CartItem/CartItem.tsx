@@ -1,12 +1,12 @@
 import React from 'react';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Typography } from '../Typography';
-import { Card } from '../Card';
 import { QuantitySelector } from '../QuantitySelector';
 import { useTheme } from '../../themes/ThemeContext';
 import { borderRadius, borderWidth } from '../../tokens/shape';
 import { spacing } from '../../tokens/spacing';
+import { PRODUCT_IMAGES } from '../../../context/ProductImageMapping';
 
 export interface CartProductType {
   id: string;
@@ -37,13 +37,17 @@ export const CartItem: React.FC<CartItemProps> = ({
   const { product, quantity } = item;
 
   return (
-    <Card style={[styles.container, { borderColor: theme.colors.border }]} elevation="none">
-      {/* Row: emoji | details | actions */}
+    <View style={[styles.container, { borderBottomColor: theme.colors.border }]}>
+      {/* Row: image | details | actions */}
       <View style={styles.row}>
 
-        {/* Emoji avatar — fixed size, no flex */}
+        {/* Product Image — fixed size, no flex */}
         <View style={[styles.imageBadge, { backgroundColor: theme.colors.surfaceAlt }]}>
-          <Typography style={styles.emoji}>{product.icon}</Typography>
+          {PRODUCT_IMAGES[product.id] ? (
+            <Image source={PRODUCT_IMAGES[product.id]} style={styles.image} resizeMode="cover" />
+          ) : (
+            <Typography style={styles.emoji}>{product.icon}</Typography>
+          )}
         </View>
 
         {/* Product name / weight / price — flex:1 so it takes remaining space */}
@@ -81,21 +85,18 @@ export const CartItem: React.FC<CartItemProps> = ({
           />
         </View>
       </View>
-    </Card>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: spacing[2],
-    borderWidth: borderWidth.thin,
-    borderRadius: borderRadius.md,
-    // No padding here — padding is on the row so actions don't clip
+    borderBottomWidth: borderWidth.thin,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: spacing[3],
+    paddingVertical: 14,
   },
   imageBadge: {
     width: 52,
@@ -107,6 +108,11 @@ const styles = StyleSheet.create({
   },
   emoji: {
     fontSize: 28,
+  },
+  image: {
+    width: 52,
+    height: 52,
+    borderRadius: borderRadius.sm,
   },
   details: {
     flex: 1,

@@ -23,6 +23,7 @@ import {
   Skeleton,
 } from '../../design-system/components';
 import { getStyles } from './CartScreen.styles';
+import { fontSize } from '../../design-system/tokens/typography';
 
 type NavigationProp = NativeStackNavigationProp<CartStackParamList, 'Cart'>;
 
@@ -128,7 +129,7 @@ export default function CartScreen() {
       <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
         {/* Header */}
         <View style={[styles.header, { borderBottomColor: theme.colors.border }]}>
-          <Typography variant="h2">My Cart</Typography>
+          <Typography variant="h2" style={{ flexShrink: 0 }} numberOfLines={1}>My Cart</Typography>
         </View>
 
         {/* Skeleton list */}
@@ -156,7 +157,7 @@ export default function CartScreen() {
       <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
         {/* Header */}
         <View style={[styles.header, { borderBottomColor: theme.colors.border }]}>
-          <Typography variant="h2">My Cart</Typography>
+          <Typography variant="h2" style={{ flexShrink: 0 }} numberOfLines={1}>My Cart</Typography>
           <Badge label="0 Items" style={styles.badgeContainer} variant="neutral" />
         </View>
 
@@ -180,11 +181,11 @@ export default function CartScreen() {
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       {/* Header */}
       <View style={[styles.header, { borderBottomColor: theme.colors.border }]}>
-        <Typography variant="h2">My Cart</Typography>
+        <Typography variant="h2" style={{ flexShrink: 0 }} numberOfLines={1}>My Cart</Typography>
         <Badge
           label={`${totalItemCount} item${totalItemCount !== 1 ? 's' : ''}`}
           style={styles.badgeContainer}
-          variant="primary"
+          variant="neutral"
         />
       </View>
 
@@ -219,7 +220,7 @@ export default function CartScreen() {
                 variant="outline"
                 onPress={handleRemoveCoupon}
                 style={{ height: 32, paddingHorizontal: 12 }}
-                textStyle={{ fontSize: 13 }}
+                textStyle={{ fontSize: fontSize.sm }}
               />
             </Card>
           ) : (

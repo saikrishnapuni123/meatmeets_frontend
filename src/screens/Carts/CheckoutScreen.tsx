@@ -24,6 +24,7 @@ import {
   Divider,
 } from '../../design-system/components';
 import { getStyles } from './CheckoutScreen.styles';
+import { fontSize } from '../../design-system/tokens/typography';
 
 type Props = NativeStackScreenProps<CartStackParamList, 'Checkout'>;
 
@@ -172,7 +173,7 @@ export default function CheckoutScreen({ route, navigation }: Props) {
               variant="secondary"
               onPress={() => setShowNewAddressModal(true)}
               style={{ height: 32, paddingHorizontal: 12 }}
-              textStyle={{ fontSize: 13 }}
+              textStyle={{ fontSize: fontSize.sm }}
             />
           </View>
 
@@ -196,7 +197,7 @@ export default function CheckoutScreen({ route, navigation }: Props) {
                 variant="outline"
                 onPress={() => setShowAddressModal(true)}
                 style={{ height: 32, paddingHorizontal: 12 }}
-                textStyle={{ fontSize: 13 }}
+                textStyle={{ fontSize: fontSize.sm }}
               />
             </View>
           ) : (
