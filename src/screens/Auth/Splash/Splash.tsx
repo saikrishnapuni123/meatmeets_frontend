@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────
 // MeatMeets — Splash Screen
 // Route: AuthStack/Splash
-// Handles: token check → route decision
+// Handles: onboarding check → route decision
 // ─────────────────────────────────────────────
 import React, { useEffect, useRef } from 'react';
 import {
@@ -9,61 +9,38 @@ import {
   Animated,
   Easing,
   StatusBar,
+  ActivityIndicator,
+  StyleSheet,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 
 import { palette } from '../../../design-system/tokens/colors';
+import { fontFamily, fontSize, letterSpacing } from '../../../design-system/tokens/typography';
 import { AuthStackParamList } from '../../../navigation/types';
-import { logo, styles } from './Splash.styles';
 
 // ─── Constants ────────────────────────────────
 const ONBOARDING_SEEN_KEY = '@meatmeets/onboarding_seen';
-const MIN_DISPLAY_MS = 2200; // minimum 2.2s on screen
+const MIN_DISPLAY_MS = 2000;
 
 type SplashNavProp = NativeStackNavigationProp<AuthStackParamList, 'Splash'>;
-
-// ─── Logo SVG rendered as an inline component ─
-const LogoMark: React.FC = () => (
-  <View style={logo.container}>
-    {/* Outer glow ring */}
-    <View style={logo.glowRing} />
-
-    {/* Main circle */}
-    <View style={logo.circle}>
-      {/* Fork silhouette – left tine */}
-      <View style={[logo.forkBase, logo.forkLeft]} />
-      {/* Fork silhouette – right tine */}
-      <View style={[logo.forkBase, logo.forkRight]} />
-      {/* Meat drop shape */}
-      <View style={logo.meatDrop}>
-        <View style={logo.meatDropBulge} />
-      </View>
-    </View>
-  </View>
-);
 
 export default function SplashScreen() {
   const navigation = useNavigation<SplashNavProp>();
 
-  // ── Animation refs ─────────────────────────
-  const logoScale = useRef(new Animated.Value(0.6)).current;
-  const logoOpacity = useRef(new Animated.Value(0)).current;
-  const textOpacity = useRef(new Animated.Value(0)).current;
+  // ── Animation refs ──────────────────────────
+  const titleOpacity  = useRef(new Animated.Value(0)).current;
+  const titleY        = useRef(new Animated.Value(18)).current;
   const taglineOpacity = useRef(new Animated.Value(0)).current;
-  const glowPulse = useRef(new Animated.Value(1)).current;
+  const taglineY      = useRef(new Animated.Value(12)).current;
+  const spinnerOpacity = useRef(new Animated.Value(0)).current;
 
-  // ── Route decision (API-free) ───────────────
+  // ── Route decision ──────────────────────────
   const decideRoute = async () => {
     try {
       const onboardingSeen = await AsyncStorage.getItem(ONBOARDING_SEEN_KEY);
-
-      if (onboardingSeen === 'true') {
-        navigate('Login');
-      } else {
-        navigate('Onboarding');
-      }
+      navigate(onboardingSeen === 'true' ? 'Login' : 'Onboarding');
     } catch {
       navigate('Onboarding');
     }
@@ -71,72 +48,53 @@ export default function SplashScreen() {
 
   const navigate = (screen: keyof AuthStackParamList) => {
     navigation.dispatch(
-      CommonActions.reset({
-        index: 0,
-        routes: [{ name: screen }],
-      })
+      CommonActions.reset({ index: 0, routes: [{ name: screen }] })
     );
   };
 
-  // ── Kick off sequence ───────────────────────
+  // ── Animation sequence ──────────────────────
   useEffect(() => {
-    const startTime = Date.now();
-
-    // 1. Logo entrance
+    // Title slides up and fades in
     Animated.parallel([
-      Animated.spring(logoScale, {
+      Animated.timing(titleOpacity, {
         toValue: 1,
-        tension: 60,
-        friction: 8,
+        duration: 600,
+        easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }),
-      Animated.timing(logoOpacity, {
-        toValue: 1,
-        duration: 500,
+      Animated.timing(titleY, {
+        toValue: 0,
+        duration: 600,
         easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }),
     ]).start(() => {
-      // 2. App name fades in
-      Animated.timing(textOpacity, {
-        toValue: 1,
-        duration: 400,
-        easing: Easing.out(Easing.quad),
-        useNativeDriver: true,
-      }).start(() => {
-        // 3. Tagline fades in
+      // Tagline fades in after title
+      Animated.parallel([
         Animated.timing(taglineOpacity, {
           toValue: 1,
-          duration: 400,
+          duration: 450,
           easing: Easing.out(Easing.quad),
+          useNativeDriver: true,
+        }),
+        Animated.timing(taglineY, {
+          toValue: 0,
+          duration: 450,
+          easing: Easing.out(Easing.quad),
+          useNativeDriver: true,
+        }),
+      ]).start(() => {
+        // Spinner appears last
+        Animated.timing(spinnerOpacity, {
+          toValue: 1,
+          duration: 300,
           useNativeDriver: true,
         }).start();
       });
     });
 
-    // 4. Continuous glow pulse on logo
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(glowPulse, {
-          toValue: 1.15,
-          duration: 1200,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-        Animated.timing(glowPulse, {
-          toValue: 1,
-          duration: 1200,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-      ])
-    ).start();
-
-    // 5. Route after minimum display time
+    // Navigate after minimum display time
     const timer = setTimeout(async () => {
-      const elapsed = Date.now() - startTime;
-      const remaining = Math.max(0, MIN_DISPLAY_MS - elapsed);
-      await new Promise(r => setTimeout(r, remaining));
       await decideRoute();
     }, MIN_DISPLAY_MS);
 
@@ -146,49 +104,65 @@ export default function SplashScreen() {
 
   return (
     <View style={styles.root}>
-      <StatusBar backgroundColor={palette.brand500} barStyle="light-content" />
+      <StatusBar backgroundColor={palette.brand700} barStyle="light-content" />
 
-      {/* Background radial glow */}
-      <View style={styles.bgGlow} />
+      {/* Centre content */}
+      <View style={styles.content}>
 
-      {/* Logo block */}
-      <Animated.View
-        style={[
-          styles.logoWrapper,
-          {
-            opacity: logoOpacity,
-            transform: [{ scale: logoScale }],
-          },
-        ]}
-      >
-        {/* Pulse ring behind logo */}
-        <Animated.View
+        {/* Brand name */}
+        <Animated.Text
           style={[
-            styles.pulseRing,
-            { transform: [{ scale: glowPulse }] },
+            styles.brandName,
+            { opacity: titleOpacity, transform: [{ translateY: titleY }] },
           ]}
-        />
+        >
+          MeatMeets
+        </Animated.Text>
 
-        {/* Logo mark */}
-        <LogoMark />
-      </Animated.View>
+        {/* Tagline */}
+        <Animated.Text
+          style={[
+            styles.tagline,
+            { opacity: taglineOpacity, transform: [{ translateY: taglineY }] },
+          ]}
+        >
+          Fresh from Farm to Table
+        </Animated.Text>
+      </View>
 
-      {/* Brand name */}
-      <Animated.Text style={[styles.brandName, { opacity: textOpacity }]}>
-        MeatMeets
-      </Animated.Text>
-
-      {/* Tagline */}
-      <Animated.Text style={[styles.tagline, { opacity: taglineOpacity }]}>
-        Fresh from the Farm
-      </Animated.Text>
-
-      {/* Bottom decorative dots */}
-      <Animated.View style={[styles.dotsRow, { opacity: taglineOpacity }]}>
-        <View style={styles.dot} />
-        <View style={[styles.dot, styles.dotMid]} />
-        <View style={styles.dot} />
+      {/* Loading spinner at bottom */}
+      <Animated.View style={[styles.spinnerContainer, { opacity: spinnerOpacity }]}>
+        <ActivityIndicator size="small" color="rgba(255,255,255,0.7)" />
       </Animated.View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: palette.brand600,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  content: {
+    alignItems: 'center',
+  },
+  brandName: {
+    fontFamily: fontFamily.bold,
+    fontSize: fontSize['4xl'],     // 36px — large & confident
+    color: palette.white,
+    letterSpacing: letterSpacing.tight,
+    marginBottom: 10,
+  },
+  tagline: {
+    fontFamily: fontFamily.regular,
+    fontSize: fontSize.base,       // 16px
+    color: 'rgba(255,255,255,0.72)',
+    letterSpacing: letterSpacing.normal,
+  },
+  spinnerContainer: {
+    position: 'absolute',
+    bottom: 60,
+  },
+});
