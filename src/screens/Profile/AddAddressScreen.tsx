@@ -6,7 +6,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
@@ -20,6 +19,7 @@ import {
   Button,
   TrackingMap,
   StackScreenHeader,
+  ConfirmDialog,
 } from '../../design-system/components';
 import { spacing, inset, screenPadding, gap } from '../../design-system/tokens/spacing';
 import { borderRadius, borderWidth } from '../../design-system/tokens/shape';
@@ -43,6 +43,8 @@ export default function AddAddressScreen() {
   const [pincodeLoading, setPincodeLoading] = useState(false);
   const [pincodeError, setPincodeError] = useState('');
   const [pincodeSuccess, setPincodeSuccess] = useState('');
+  const [errorDialogVisible, setErrorDialogVisible] = useState(false);
+  const [successDialogVisible, setSuccessDialogVisible] = useState(false);
 
   const fetchPincodeDetails = async (pin: string) => {
     if (pin.length !== 6) return;
@@ -77,7 +79,7 @@ export default function AddAddressScreen() {
 
   const handleSave = () => {
     if (!recipientName || !phone || !addressLine1 || !pincode || !city || !state) {
-      Alert.alert('Error', 'Please fill in all required fields.');
+      setErrorDialogVisible(true);
       return;
     }
 
@@ -93,18 +95,7 @@ export default function AddAddressScreen() {
       isDefault,
     });
 
-    Alert.alert('Success', 'Address added successfully!', [
-      {
-        text: 'OK',
-        onPress: () => {
-          if (route.params?.fromCheckout) {
-            (navigation as any).navigate('CartTab', { screen: 'Checkout' });
-          } else {
-            navigation.goBack();
-          }
-        }
-      }
-    ]);
+    setSuccessDialogVisible(true);
   };
 
   const isFormValid = recipientName.trim() && phone.trim() && addressLine1.trim() && pincode.length === 6 && city.trim() && state.trim();
@@ -300,6 +291,43 @@ export default function AddAddressScreen() {
           style={{ backgroundColor: isFormValid ? theme.colors.primary : theme.colors.borderStrong }}
         />
       </View>
+
+      {/* Validation error dialog */}
+      <ConfirmDialog
+        visible={errorDialogVisible}
+        title="Missing Fields"
+        message="Please fill in all required fields before saving."
+        iconName="alert-circle-outline"
+        iconVariant="danger"
+        confirmAction={{
+          label: 'OK',
+          variant: 'primary',
+          onPress: () => setErrorDialogVisible(false),
+        }}
+        onDismiss={() => setErrorDialogVisible(false)}
+      />
+
+      {/* Save success dialog */}
+      <ConfirmDialog
+        visible={successDialogVisible}
+        title="Address Saved"
+        message="Your delivery address has been added successfully."
+        iconName="checkmark-circle-outline"
+        iconVariant="success"
+        confirmAction={{
+          label: 'OK',
+          variant: 'primary',
+          onPress: () => {
+            setSuccessDialogVisible(false);
+            if (route.params?.fromCheckout) {
+              (navigation as any).navigate('CartTab', { screen: 'Checkout' });
+            } else {
+              navigation.goBack();
+            }
+          },
+        }}
+        onDismiss={() => setSuccessDialogVisible(false)}
+      />
     </View>
   );
 }

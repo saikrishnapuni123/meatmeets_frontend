@@ -4,7 +4,6 @@ import {
   FlatList,
   ScrollView,
   TouchableOpacity,
-  Alert,
   StyleSheet,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -19,6 +18,7 @@ import {
   Typography,
   EmptyState,
   StackScreenHeader,
+  ConfirmDialog,
 } from '../../design-system/components';
 import { spacing, inset, screenPadding, gap } from '../../design-system/tokens/spacing';
 import { borderRadius, borderWidth } from '../../design-system/tokens/shape';
@@ -31,6 +31,7 @@ export default function OrderHistoryScreen() {
   const { orders, reorder } = useApp();
 
   const [activeFilter, setActiveFilter] = useState<FilterType>('All');
+  const [reorderSuccessVisible, setReorderSuccessVisible] = useState(false);
 
   const getMappedStatus = (status: string): OrderDetailType['status'] => {
     switch (status) {
@@ -83,7 +84,7 @@ export default function OrderHistoryScreen() {
 
   const handleReorder = (orderId: string) => {
     reorder(orderId);
-    Alert.alert('Success', 'Items from this order have been added to your cart.');
+    setReorderSuccessVisible(true);
   };
 
   const renderFilterTab = (filter: FilterType, count: number) => {
@@ -178,6 +179,21 @@ export default function OrderHistoryScreen() {
           }}
         />
       )}
+
+      {/* Reorder success dialog */}
+      <ConfirmDialog
+        visible={reorderSuccessVisible}
+        title="Added to Cart!"
+        message="Items from this order have been added to your cart."
+        iconName="cart-outline"
+        iconVariant="success"
+        confirmAction={{
+          label: 'OK',
+          variant: 'primary',
+          onPress: () => setReorderSuccessVisible(false),
+        }}
+        onDismiss={() => setReorderSuccessVisible(false)}
+      />
     </View>
   );
 }

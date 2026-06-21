@@ -1,11 +1,13 @@
 // ─────────────────────────────────────────────
 // MeatMeets — Root Navigator
 // Top-level router: Auth ↔ Main tabs
+// Switches automatically based on user.loggedIn state
 // ─────────────────────────────────────────────
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import AuthNavigator from './AuthNavigator';
 import TabNavigator from './TabNavigator';
+import { useApp } from '../context/AppContext';
 
 export type RootStackParamList = {
   Auth: undefined;
@@ -15,6 +17,8 @@ export type RootStackParamList = {
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function RootNavigator() {
+  const { user } = useApp();
+
   return (
     <Stack.Navigator
       screenOptions={{
@@ -23,9 +27,11 @@ export default function RootNavigator() {
         gestureEnabled: false,
       }}
     >
-      {/* Auth stack is always the initial route — Splash decides where to go */}
-      <Stack.Screen name="Auth" component={AuthNavigator} />
-      <Stack.Screen name="MainTabs" component={TabNavigator} />
+      {user.loggedIn ? (
+        <Stack.Screen name="MainTabs" component={TabNavigator} />
+      ) : (
+        <Stack.Screen name="Auth" component={AuthNavigator} />
+      )}
     </Stack.Navigator>
   );
 }

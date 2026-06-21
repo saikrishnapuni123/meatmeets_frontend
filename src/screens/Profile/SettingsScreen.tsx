@@ -3,20 +3,24 @@ import {
   View,
   ScrollView,
   Switch,
-  TouchableOpacity,
-  Alert,
   Linking,
   StyleSheet,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ProfileStackParamList } from '../../navigation/types';
 import { useTheme } from '../../design-system/themes/ThemeContext';
 import { useApp } from '../../context/AppContext';
-import { Typography, Divider, Card, StackScreenHeader, ListItem } from '../../design-system/components';
-import { spacing, inset, screenPadding, gap } from '../../design-system/tokens/spacing';
-import { borderRadius, borderWidth } from '../../design-system/tokens/shape';
+import {
+  Typography,
+  Divider,
+  Card,
+  StackScreenHeader,
+  ListItem,
+  ConfirmDialog,
+} from '../../design-system/components';
+import { inset, screenPadding } from '../../design-system/tokens/spacing';
+import { borderRadius } from '../../design-system/tokens/shape';
 import { palette } from '../../design-system/tokens/colors';
 
 export default function SettingsScreen() {
@@ -25,38 +29,24 @@ export default function SettingsScreen() {
   const { logout } = useApp();
 
   const [pushEnabled, setPushEnabled] = useState(true);
+  const [pushInfoVisible, setPushInfoVisible] = useState(false);
+  const [deleteConfirmVisible, setDeleteConfirmVisible] = useState(false);
+  const [linkErrorVisible, setLinkErrorVisible] = useState(false);
 
   const handlePushToggle = (value: boolean) => {
     setPushEnabled(value);
     if (value) {
-      Alert.alert(
-        'Push Notifications',
-        'Push notification permission request is simulated. Real notifications require production Expo client setup.'
-      );
+      setPushInfoVisible(true);
     }
   };
 
   const handleDeleteAccount = () => {
-    Alert.alert(
-      'Delete Account',
-      'This action cannot be undone. All your orders, addresses, and account details will be permanently deleted.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete Permanently',
-          style: 'destructive',
-          onPress: () => {
-            logout();
-            Alert.alert('Deleted', 'Your account has been deleted.');
-          },
-        },
-      ]
-    );
+    setDeleteConfirmVisible(true);
   };
 
   const handleOpenLink = (url: string) => {
     Linking.openURL(url).catch(() => {
-      Alert.alert('Error', 'Could not open the link.');
+      setLinkErrorVisible(true);
     });
   };
 
@@ -165,6 +155,58 @@ export default function SettingsScreen() {
           />
         </Card>
       </ScrollView>
+
+      {/* Push notification info dialog */}
+      <ConfirmDialog
+        visible={pushInfoVisible}
+        title="Push Notifications"
+        message="Push notification permission request is simulated. Real notifications require production Expo client setup."
+        iconName="notifications-outline"
+        iconVariant="info"
+        confirmAction={{
+          label: 'Got It',
+          variant: 'primary',
+          onPress: () => setPushInfoVisible(false),
+        }}
+        onDismiss={() => setPushInfoVisible(false)}
+      />
+
+      {/* Delete account confirm dialog */}
+      <ConfirmDialog
+        visible={deleteConfirmVisible}
+        title="Delete Account"
+        message="This action cannot be undone. All your orders, addresses, and account details will be permanently deleted."
+        iconName="trash-outline"
+        iconVariant="danger"
+        cancelAction={{
+          label: 'Cancel',
+          onPress: () => setDeleteConfirmVisible(false),
+        }}
+        confirmAction={{
+          label: 'Delete Permanently',
+          variant: 'danger',
+          onPress: () => {
+            setDeleteConfirmVisible(false);
+            logout();
+          },
+        }}
+        onDismiss={() => setDeleteConfirmVisible(false)}
+      />
+
+      {/* Link error dialog */}
+      <ConfirmDialog
+        visible={linkErrorVisible}
+        title="Could Not Open Link"
+        message="We were unable to open the link. Please try again later."
+        iconName="alert-circle-outline"
+        iconVariant="danger"
+        confirmAction={{
+          label: 'OK',
+          variant: 'primary',
+          onPress: () => setLinkErrorVisible(false),
+        }}
+        onDismiss={() => setLinkErrorVisible(false)}
+      />
     </View>
   );
 }

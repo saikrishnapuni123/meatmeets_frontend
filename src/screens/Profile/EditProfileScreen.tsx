@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   View,
   ScrollView,
-  Alert,
   StyleSheet,
   TouchableOpacity,
 } from 'react-native';
@@ -20,6 +19,7 @@ import {
   Button,
   Divider,
   StackScreenHeader,
+  ConfirmDialog,
 } from '../../design-system/components';
 import { spacing, inset, screenPadding, gap } from '../../design-system/tokens/spacing';
 import { borderRadius, borderWidth } from '../../design-system/tokens/shape';
@@ -33,15 +33,14 @@ export default function EditProfileScreen() {
   const [email, setEmail] = useState(user.email);
   const [avatarUri, setAvatarUri] = useState(user.avatarUri || '');
   const [isLoading, setIsLoading] = useState(false);
+  const [permissionDialogVisible, setPermissionDialogVisible] = useState(false);
+  const [successDialogVisible, setSuccessDialogVisible] = useState(false);
 
   const handlePickImage = async () => {
     const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
     if (!permissionResult.granted) {
-      Alert.alert(
-        'Permission Required',
-        'We need access to your gallery to update your profile photo.'
-      );
+      setPermissionDialogVisible(true);
       return;
     }
 
@@ -64,9 +63,7 @@ export default function EditProfileScreen() {
     setTimeout(() => {
       updateProfile(name, email, avatarUri);
       setIsLoading(false);
-      Alert.alert('Success', 'Profile updated successfully!', [
-        { text: 'OK', onPress: () => navigation.goBack() }
-      ]);
+      setSuccessDialogVisible(true);
     }, 1000);
   };
 
@@ -159,6 +156,42 @@ export default function EditProfileScreen() {
           style={{ backgroundColor: isDirty ? theme.colors.primary : theme.colors.borderStrong }}
         />
       </View>
+
+      {/* Gallery permission dialog */}
+      <ConfirmDialog
+        visible={permissionDialogVisible}
+        title="Permission Required"
+        message="We need access to your photo gallery to update your profile photo."
+        iconName="images-outline"
+        iconVariant="warning"
+        confirmAction={{
+          label: 'Got It',
+          variant: 'primary',
+          onPress: () => setPermissionDialogVisible(false),
+        }}
+        onDismiss={() => setPermissionDialogVisible(false)}
+      />
+
+      {/* Save success dialog */}
+      <ConfirmDialog
+        visible={successDialogVisible}
+        title="Profile Updated"
+        message="Your profile has been saved successfully."
+        iconName="checkmark-circle-outline"
+        iconVariant="success"
+        confirmAction={{
+          label: 'Done',
+          variant: 'primary',
+          onPress: () => {
+            setSuccessDialogVisible(false);
+            navigation.goBack();
+          },
+        }}
+        onDismiss={() => {
+          setSuccessDialogVisible(false);
+          navigation.goBack();
+        }}
+      />
     </View>
   );
 }

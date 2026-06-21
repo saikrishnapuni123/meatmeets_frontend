@@ -1,8 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   ScrollView,
-  Alert,
   StyleSheet,
   TouchableOpacity,
   Image,
@@ -22,6 +21,7 @@ import {
   Button,
   Divider,
   StackScreenHeader,
+  ConfirmDialog,
 } from '../../design-system/components';
 import { spacing, inset, screenPadding, gap } from '../../design-system/tokens/spacing';
 import { borderRadius, borderWidth } from '../../design-system/tokens/shape';
@@ -33,6 +33,10 @@ export default function OrderDetailScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<ProfileStackParamList>>();
   const route = useRoute<OrderDetailRouteProp>();
   const { orders, cancelOrder, reorder } = useApp();
+
+  const [cancelDialogVisible, setCancelDialogVisible] = useState(false);
+  const [cancelSuccessVisible, setCancelSuccessVisible] = useState(false);
+  const [reorderSuccessVisible, setReorderSuccessVisible] = useState(false);
 
   const { orderId } = route.params;
   const order = orders.find((o) => o.id === orderId);
@@ -53,28 +57,12 @@ export default function OrderDetailScreen() {
   const isReorderable = ['delivered', 'cancelled'].includes(order.status);
 
   const handleCancelOrder = () => {
-    Alert.alert(
-      'Cancel Order',
-      'Are you sure you want to cancel this order?',
-      [
-        { text: 'No', style: 'cancel' },
-        {
-          text: 'Yes, Cancel',
-          style: 'destructive',
-          onPress: () => {
-            cancelOrder(orderId, 'Changed my mind');
-            Alert.alert('Success', 'Order cancelled successfully.');
-          },
-        },
-      ]
-    );
+    setCancelDialogVisible(true);
   };
 
   const handleReorder = () => {
     reorder(orderId);
-    Alert.alert('Success', 'Items from this order have been added to your cart!', [
-      { text: 'OK', onPress: () => navigation.navigate('Profile') }
-    ]);
+    setReorderSuccessVisible(true);
   };
 
   const getStatusColor = (status: string) => {
@@ -266,6 +254,66 @@ export default function OrderDetailScreen() {
           )}
         </View>
       )}
+
+      {/* Cancel order confirm dialog */}
+      <ConfirmDialog
+        visible={cancelDialogVisible}
+        title="Cancel Order"
+        message="Are you sure you want to cancel this order? This cannot be undone."
+        iconName="close-circle-outline"
+        iconVariant="danger"
+        cancelAction={{
+          label: 'No, Keep It',
+          onPress: () => setCancelDialogVisible(false),
+        }}
+        confirmAction={{
+          label: 'Yes, Cancel',
+          variant: 'danger',
+          onPress: () => {
+            setCancelDialogVisible(false);
+            cancelOrder(orderId, 'Changed my mind');
+            setCancelSuccessVisible(true);
+          },
+        }}
+        onDismiss={() => setCancelDialogVisible(false)}
+      />
+
+      {/* Cancel success dialog */}
+      <ConfirmDialog
+        visible={cancelSuccessVisible}
+        title="Order Cancelled"
+        message="Your order has been successfully cancelled."
+        iconName="checkmark-circle-outline"
+        iconVariant="success"
+        confirmAction={{
+          label: 'OK',
+          variant: 'primary',
+          onPress: () => setCancelSuccessVisible(false),
+        }}
+        onDismiss={() => setCancelSuccessVisible(false)}
+      />
+
+      {/* Reorder success dialog */}
+      <ConfirmDialog
+        visible={reorderSuccessVisible}
+        title="Added to Cart"
+        message="Items from this order have been added to your cart!"
+        iconName="cart-outline"
+        iconVariant="success"
+        cancelAction={{
+          label: 'Stay Here',
+          onPress: () => setReorderSuccessVisible(false),
+        }}
+        confirmAction={{
+          label: 'Go to Cart',
+          variant: 'primary',
+          onPress: () => {
+            setReorderSuccessVisible(false);
+            navigation.navigate('Profile');
+          },
+        }}
+        onDismiss={() => setReorderSuccessVisible(false)}
+      />
     </View>
   );
 }

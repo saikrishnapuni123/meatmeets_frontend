@@ -1,9 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   FlatList,
   TouchableOpacity,
-  Alert,
   StyleSheet,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -20,6 +19,7 @@ import {
   EmptyState,
   Divider,
   StackScreenHeader,
+  ConfirmDialog,
 } from '../../design-system/components';
 import { spacing, inset, screenPadding, gap } from '../../design-system/tokens/spacing';
 import { borderRadius, borderWidth } from '../../design-system/tokens/shape';
@@ -28,6 +28,9 @@ export default function AddressListScreen() {
   const { theme } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<ProfileStackParamList>>();
   const { addresses, deleteAddress, setDefaultAddress } = useApp();
+
+  const [deleteDialogVisible, setDeleteDialogVisible] = useState(false);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
   const getAddressIcon = (label: string) => {
     switch (label.toLowerCase()) {
@@ -41,14 +44,8 @@ export default function AddressListScreen() {
   };
 
   const handleDelete = (id: string) => {
-    Alert.alert(
-      'Delete Address',
-      'Are you sure you want to delete this delivery address?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Delete', style: 'destructive', onPress: () => deleteAddress(id) },
-      ]
-    );
+    setPendingDeleteId(id);
+    setDeleteDialogVisible(true);
   };
 
   const renderAddressCard = ({ item }: { item: Address }) => {
@@ -154,6 +151,29 @@ export default function AddressListScreen() {
           onPress={() => navigation.navigate('AddAddress')}
         />
       </View>
+
+      {/* Delete address confirm dialog */}
+      <ConfirmDialog
+        visible={deleteDialogVisible}
+        title="Delete Address"
+        message="Are you sure you want to delete this delivery address? This action cannot be undone."
+        iconName="trash-outline"
+        iconVariant="danger"
+        cancelAction={{
+          label: 'Cancel',
+          onPress: () => setDeleteDialogVisible(false),
+        }}
+        confirmAction={{
+          label: 'Delete',
+          variant: 'danger',
+          onPress: () => {
+            if (pendingDeleteId) deleteAddress(pendingDeleteId);
+            setDeleteDialogVisible(false);
+            setPendingDeleteId(null);
+          },
+        }}
+        onDismiss={() => setDeleteDialogVisible(false)}
+      />
     </View>
   );
 }

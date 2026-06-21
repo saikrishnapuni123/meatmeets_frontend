@@ -1,13 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   ScrollView,
-  TouchableOpacity,
-  Alert,
   StyleSheet,
   Platform,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ProfileStackParamList } from '../../navigation/types';
@@ -21,8 +18,9 @@ import {
   Card,
   Badge,
   ListItem,
+  ConfirmDialog,
 } from '../../design-system/components';
-import { spacing, inset, screenPadding, gap } from '../../design-system/tokens/spacing';
+import { inset, screenPadding, gap } from '../../design-system/tokens/spacing';
 import { borderRadius, borderWidth } from '../../design-system/tokens/shape';
 
 export default function ProfileScreen() {
@@ -32,16 +30,8 @@ export default function ProfileScreen() {
 
   const unreadCount = notifications.filter((n) => n.isUnread).length;
 
-  const handleLogout = () => {
-    Alert.alert(
-      'Log Out',
-      'Are you sure you want to log out of your account?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Log Out', style: 'destructive', onPress: () => logout() },
-      ]
-    );
-  };
+  const [logoutDialogVisible, setLogoutDialogVisible] = useState(false);
+  const [helpDialogVisible, setHelpDialogVisible] = useState(false);
 
   const menuItems = [
     {
@@ -73,7 +63,7 @@ export default function ProfileScreen() {
     {
       icon: 'help-circle-outline',
       label: 'Help & Support',
-      onPress: () => Alert.alert('Help & Support', 'Our customer support is coming soon!'),
+      onPress: () => setHelpDialogVisible(true),
     },
   ];
 
@@ -148,11 +138,48 @@ export default function ProfileScreen() {
         <Button
           title="Log Out"
           variant="outline"
-          onPress={handleLogout}
+          onPress={() => setLogoutDialogVisible(true)}
           style={[styles.logoutBtn, { borderColor: theme.colors.error }]}
           textStyle={{ color: theme.colors.error }}
         />
       </ScrollView>
+
+      {/* Logout Confirm Dialog */}
+      <ConfirmDialog
+        visible={logoutDialogVisible}
+        title="Log Out"
+        message="Are you sure you want to log out of your account?"
+        iconName="log-out-outline"
+        iconVariant="danger"
+        cancelAction={{
+          label: 'Cancel',
+          onPress: () => setLogoutDialogVisible(false),
+        }}
+        confirmAction={{
+          label: 'Log Out',
+          variant: 'danger',
+          onPress: () => {
+            setLogoutDialogVisible(false);
+            logout();
+          },
+        }}
+        onDismiss={() => setLogoutDialogVisible(false)}
+      />
+
+      {/* Help & Support Dialog */}
+      <ConfirmDialog
+        visible={helpDialogVisible}
+        title="Help & Support"
+        message="Our customer support team is available 9 AM – 9 PM, Monday to Saturday. We'll be adding in-app chat support soon!"
+        iconName="headset-outline"
+        iconVariant="info"
+        confirmAction={{
+          label: 'Got It',
+          variant: 'primary',
+          onPress: () => setHelpDialogVisible(false),
+        }}
+        onDismiss={() => setHelpDialogVisible(false)}
+      />
     </View>
   );
 }
