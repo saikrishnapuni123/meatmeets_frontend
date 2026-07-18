@@ -1,4 +1,14 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  apiClient,
+  saveTokens,
+  clearTokens,
+  getAccessToken,
+  getRefreshToken,
+  setSessionExpiredCallback,
+} from '../services/apiClient';
+
 
 export interface Product {
   id: string;
@@ -293,9 +303,11 @@ interface AppContextType {
   updateAddress: (id: string, address: Partial<Omit<Address, 'id'>>) => void;
   deleteAddress: (id: string) => void;
   setDefaultAddress: (id: string) => void;
-  updateProfile: (name: string, email: string, avatarUri?: string) => void;
+  updateProfile: (name: string, email: string, avatarUri?: string) => Promise<void> | void;
+  sendOtp: (phone: string) => Promise<any>;
+  verifyOtp: (phone: string, otp: string, isSignup?: boolean, name?: string, email?: string) => Promise<any>;
   login: (email: string) => void;
-  logout: () => void;
+  logout: () => Promise<void> | void;
   cancelOrder: (orderId: string, reason: string) => void;
   reorder: (orderId: string) => void;
   markNotificationRead: (id: string) => void;
@@ -315,12 +327,96 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [addresses, setAddresses] = useState<Address[]>([MOCK_ADDRESS_1, MOCK_ADDRESS_2]);
   const [notifications, setNotifications] = useState<Notification[]>(MOCK_NOTIFICATIONS);
   const [user, setUser] = useState<User>({
-    name: 'Gourmet Chef',
-    email: 'chef@meatmeets.com',
-    phone: '+91 98765 43210',
-    membership: 'Gold Member',
-    loggedIn: true,
+    name: '',
+    email: '',
+    phone: '',
+    membership: 'Silver Member',
+    loggedIn: false,
   });
+
+  useEffect(() => {
+    const restoreSession = async () => {
+      try {
+        const token = await getAccessToken();
+        if (token) {
+          const res = await apiClient.get('/users/me');
+          if (res.success && res.data) {
+            const userData = res.data;
+            setUser({
+              name: userData.name || '',
+              email: userData.email || '',
+              phone: userData.phone || '',
+              avatarUri: userData.avatar || undefined,
+              membership: userData.membership || 'Silver Member',
+              loggedIn: true,
+            });
+            await AsyncStorage.setItem('@meatmeets/user_profile', JSON.stringify(userData));
+          }
+        }
+      } catch (e) {
+        console.error('Failed to restore session:', e);
+      }
+    };
+
+    restoreSession();
+
+    setSessionExpiredCallback(() => {
+      setUser({
+        name: '',
+        email: '',
+        phone: '',
+        membership: 'Silver Member',
+        loggedIn: false,
+      });
+      setCart([]);
+    });
+  }, []);
+
+  const sendOtp = async (phone: string) => {
+    return await apiClient.post('/auth/send-otp', { phone });
+  };
+
+  const verifyOtp = async (
+    phone: string,
+    otp: string,
+    isSignup?: boolean,
+    name?: string,
+    email?: string
+  ) => {
+    const res = await apiClient.post('/auth/verify-otp', { phone, otp });
+    if (res.success && res.data) {
+      const { accessToken, refreshToken, user: backendUser } = res.data;
+      await saveTokens(accessToken, refreshToken);
+
+      let finalUser = backendUser;
+
+      if (isSignup && name) {
+        try {
+          const updateRes = await apiClient.patch('/users/me', { name, email });
+          if (updateRes.success && updateRes.data) {
+            finalUser = updateRes.data;
+          }
+        } catch (updateErr) {
+          console.error('Failed to update profile during verification:', updateErr);
+        }
+      }
+
+      const appUser: User = {
+        name: finalUser.name || '',
+        email: finalUser.email || '',
+        phone: finalUser.phone || phone,
+        avatarUri: finalUser.avatar || undefined,
+        membership: finalUser.membership || 'Silver Member',
+        loggedIn: true,
+      };
+
+      setUser(appUser);
+      await AsyncStorage.setItem('@meatmeets/user_profile', JSON.stringify(finalUser));
+      return res;
+    }
+    throw new Error('Authentication failed');
+  };
+
 
   const addToCart = (product: Product, quantity: number = 1) => {
     setCart((prev) => {
@@ -423,8 +519,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     );
   };
 
-  const updateProfile = (name: string, email: string, avatarUri?: string) => {
-    setUser((prev) => ({ ...prev, name, email, ...(avatarUri !== undefined ? { avatarUri } : {}) }));
+  const updateProfile = async (name: string, email: string, avatarUri?: string) => {
+    try {
+      const res = await apiClient.patch('/users/me', { name, email, avatar: avatarUri });
+      if (res.success && res.data) {
+        const updated = res.data;
+        setUser((prev) => ({
+          ...prev,
+          name: updated.name || name,
+          email: updated.email || email,
+          avatarUri: updated.avatar || avatarUri,
+        }));
+        await AsyncStorage.setItem('@meatmeets/user_profile', JSON.stringify(updated));
+      }
+    } catch (error) {
+      console.error('updateProfile API error:', error);
+      throw error;
+    }
   };
 
   const login = (email: string) => {
@@ -437,9 +548,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   };
 
-  const logout = () => {
-    setUser((prev) => ({ ...prev, loggedIn: false }));
-    clearCart();
+  const logout = async () => {
+    try {
+      const refreshToken = await getRefreshToken();
+      if (refreshToken) {
+        await apiClient.post('/auth/logout', { refreshToken }).catch(() => {});
+      }
+    } catch (e) {
+      console.error('Logout error:', e);
+    } finally {
+      await clearTokens();
+      await AsyncStorage.removeItem('@meatmeets/user_profile');
+      setUser({
+        name: '',
+        email: '',
+        phone: '',
+        membership: 'Silver Member',
+        loggedIn: false,
+      });
+      clearCart();
+    }
   };
 
   const cancelOrder = (orderId: string, reason: string) => {
@@ -504,6 +632,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         deleteAddress,
         setDefaultAddress,
         updateProfile,
+        sendOtp,
+        verifyOtp,
         login,
         logout,
         cancelOrder,

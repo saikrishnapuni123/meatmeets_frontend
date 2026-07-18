@@ -28,13 +28,13 @@ type LoginNavProp = NativeStackNavigationProp<AuthStackParamList, 'Login'>;
 
 export default function LoginScreen() {
   const navigation = useNavigation<LoginNavProp>();
-  const { login } = useApp();
+  const { login, sendOtp } = useApp();
   const [phone, setPhone] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSendOtp = () => {
+  const handleSendOtp = async () => {
     setError('');
     const cleaned = phone.replace(/[^0-9]/g, '');
     if (cleaned.length < 10) {
@@ -43,12 +43,17 @@ export default function LoginScreen() {
     }
 
     setIsLoading(true);
-    setTimeout(() => {
+    try {
+      const fullPhone = `+91${cleaned}`;
+      await sendOtp(fullPhone);
       setIsLoading(false);
       navigation.navigate('OTPVerification', {
-        phone: `+91 ${cleaned.slice(0, 5)} ${cleaned.slice(5)}`,
+        phone: fullPhone,
       });
-    }, 1500);
+    } catch (err: any) {
+      setIsLoading(false);
+      setError(err?.message || 'Failed to send OTP. Please try again.');
+    }
   };
 
   const handleGoogleLogin = () => {

@@ -19,6 +19,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { palette } from '../../../design-system/tokens/colors';
 import { Typography, Input, Button } from '../../../design-system/components';
 import { AuthStackParamList } from '../../../navigation/types';
+import { useApp } from '../../../context/AppContext';
 import { styles } from './Signup.styles';
 
 type SignupNavProp = NativeStackNavigationProp<AuthStackParamList, 'Signup'>;
@@ -31,6 +32,7 @@ interface FormErrors {
 
 export default function SignupScreen() {
   const navigation = useNavigation<SignupNavProp>();
+  const { sendOtp } = useApp();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -61,20 +63,28 @@ export default function SignupScreen() {
     return isValid;
   };
 
-  const handleSignup = () => {
+  const handleSignup = async () => {
     if (!validateForm()) return;
 
     setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
       const cleaned = phone.replace(/[^0-9]/g, '');
+      const fullPhone = `+91${cleaned}`;
+      await sendOtp(fullPhone);
+      setIsLoading(false);
       navigation.navigate('OTPVerification', {
-        phone: `+91 ${cleaned.slice(0, 5)} ${cleaned.slice(5)}`,
+        phone: fullPhone,
         isSignup: true,
         name: name,
         email: email,
       });
-    }, 1500);
+    } catch (err: any) {
+      setIsLoading(false);
+      setErrors((prev) => ({
+        ...prev,
+        phone: err?.message || 'Failed to send OTP. Please try again.',
+      }));
+    }
   };
 
   const handleLoginRedirect = () => {

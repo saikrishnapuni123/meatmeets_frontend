@@ -30,7 +30,7 @@ export default function OTPVerificationScreen() {
   const navigation = useNavigation<OTPNavProp>();
   const route = useRoute<OTPRouteProp>();
   const { phone, isSignup, name, email } = route.params;
-  const { login } = useApp();
+  const { verifyOtp, sendOtp } = useApp();
 
   // ── States ────────────────────────────────────
   const [otp, setOtp] = useState('');
@@ -48,31 +48,35 @@ export default function OTPVerificationScreen() {
     return () => clearInterval(interval);
   }, [countdown]);
 
-  // ── Verify OTP Code (Mock API Call) ────────────
-  const verifyOtpCode = (code: string) => {
+  // ── Verify OTP Code (API Call) ────────────────
+  const verifyOtpCode = async (code: string) => {
+    if (code.length < 6) return;
     setIsVerifying(true);
     setError('');
 
-    setTimeout(() => {
-      if (code === '123456') {
-        setIsVerifying(false);
-        // Calling login() sets user.loggedIn = true in AppContext.
-        // RootNavigator automatically switches to MainTabs — no manual reset needed.
-        login(email || `${phone}@meatmeets.in`);
-      } else {
-        setIsVerifying(false);
-        setError('Incorrect OTP. Try entering 123456 for testing.');
-        setOtp(''); // clear
-      }
-    }, 1500);
+    try {
+      const cleanedPhone = phone.replace(/\s/g, '');
+      await verifyOtp(cleanedPhone, code, isSignup, name, email);
+      setIsVerifying(false);
+    } catch (err: any) {
+      setIsVerifying(false);
+      setError(err?.message || 'Incorrect OTP. Please check and try again.');
+      setOtp(''); // clear
+    }
   };
 
-  // ── Resend OTP Code (Mock API Call) ────────────
-  const handleResendOtp = () => {
-    setCountdown(45);
-    setOtp('');
+  // ── Resend OTP Code (API Call) ────────────────
+  const handleResendOtp = async () => {
     setError('');
-    setResendDialogVisible(true);
+    try {
+      const cleanedPhone = phone.replace(/\s/g, '');
+      await sendOtp(cleanedPhone);
+      setCountdown(45);
+      setOtp('');
+      setResendDialogVisible(true);
+    } catch (err: any) {
+      setError(err?.message || 'Failed to resend OTP. Please try again.');
+    }
   };
 
   const formattedTime = () => {
@@ -111,7 +115,7 @@ export default function OTPVerificationScreen() {
           </View>
 
           <View style={styles.testHintBox}>
-            <Typography variant="caption" color="primary" style={styles.testHintText}>💡 Testing Hint: Enter <Text style={styles.boldText}>123456</Text> to verify successfully. Any other code will trigger error styling and shake animations.</Typography>
+            <Typography variant="caption" color="primary" style={styles.testHintText}>💡 Testing Hint: Enter any 6-digit OTP code to verify successfully during this DLT registration transition period.</Typography>
           </View>
 
           {/* Using Central Reusable OTPInput component */}
