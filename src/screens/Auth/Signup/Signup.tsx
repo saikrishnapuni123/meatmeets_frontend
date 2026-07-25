@@ -70,7 +70,7 @@ export default function SignupScreen() {
     try {
       const cleaned = phone.replace(/[^0-9]/g, '');
       const fullPhone = `+91${cleaned}`;
-      await sendOtp(fullPhone);
+      await sendOtp(fullPhone, 'signup');
       setIsLoading(false);
       navigation.navigate('OTPVerification', {
         phone: fullPhone,

@@ -18,8 +18,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { useTheme } from '../../design-system/themes/ThemeContext';
-import { useApp } from '../../context/AppContext';
+import { useApp, Product } from '../../context/AppContext';
 import { PRODUCT_IMAGES } from '../../context/ProductImageMapping';
+import { apiClient } from '../../services/apiClient';
+import { API_BASE_URL } from '../../config/api';
 import {
   Typography,
   Badge,
@@ -43,7 +45,7 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
   const { productId } = route.params;
 
   // Find product
-  const product = products.find((p) => p.id === productId);
+  const [product, setProduct] = useState<Product | undefined>(products.find((p) => p.id === productId));
 
   // ── States ────────────────────────────────────
   const [selectedWeight, setSelectedWeight] = useState<string>('500g');
@@ -51,14 +53,91 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
   const [isLoading, setIsLoading] = useState(true);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
 
-  // ── Simulated Loading on mount ────────────────
+  // ── Fetch dynamic details on mount ────────────
   useEffect(() => {
-    setIsLoading(true);
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 1000);
-    return () => clearTimeout(timer);
-  }, [productId]);
+    const loadProductDetails = async () => {
+      setIsLoading(true);
+      try {
+        const res = await apiClient.get(`/products/${productId}`);
+        if (res.success && res.data) {
+          const p = res.data;
+          const catName = p.categoryId?.name || 'Mutton';
+          const firstVariant = p.weightVariants && p.weightVariants[0];
+          const weightLabel = firstVariant?.label || '500g';
+          const frontendPrice = firstVariant ? firstVariant.price / 1000 : 0;
+          const badge = p.freshnessTags?.[0] || 'Fresh Cut';
+          
+          const firstImage = p.images?.[0];
+          let imageUri = undefined;
+          if (firstImage) {
+            imageUri = firstImage.startsWith('http') 
+              ? firstImage 
+              : API_BASE_URL.replace('/api', '') + firstImage;
+          }
+
+          const mappedVariants = (p.weightVariants || []).map((v: any) => ({
+            weight: v.weight,
+            label: v.label,
+            price: v.price / 1000,
+            compareAtPrice: v.compareAtPrice ? v.compareAtPrice / 1000 : undefined,
+            sku: v.sku,
+          }));
+
+          const tagsJoined = (p.tags || []).join(' ').toLowerCase();
+          const isBoneless = tagsJoined.includes('boneless') || p.name.toLowerCase().includes('boneless');
+          const isLiver = tagsJoined.includes('liver') || p.name.toLowerCase().includes('liver');
+          const isKidney = tagsJoined.includes('kidney') || p.name.toLowerCase().includes('kidney');
+          
+          let icon = '🍖';
+          if (isBoneless || isLiver || isKidney) {
+            icon = '🥩';
+          }
+
+          const mappedProduct: Product = {
+            id: p._id,
+            name: p.name,
+            category: catName,
+            weight: weightLabel,
+            price: frontendPrice,
+            rating: 4.8,
+            badge: badge,
+            icon: icon,
+            description: p.description || '',
+            images: (p.images || []).map((img: string) => 
+              img.startsWith('http') ? img : API_BASE_URL.replace('/api', '') + img
+            ),
+            imageUri: imageUri,
+            weightVariants: mappedVariants,
+            nutritionalInfo: p.nutritionalInfo ? {
+              calories: p.nutritionalInfo.calories,
+              protein: p.nutritionalInfo.protein,
+              fat: p.nutritionalInfo.fat,
+              carbohydrates: p.nutritionalInfo.carbohydrates,
+              per100g: p.nutritionalInfo.per100g,
+            } : undefined,
+          };
+
+          setProduct(mappedProduct);
+          if (mappedVariants[0]) {
+            setSelectedWeight(mappedVariants[0].label);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load product details from API:', err);
+        const localProd = products.find((p) => p.id === productId);
+        if (localProd) {
+          setProduct(localProd);
+          if (localProd.weightVariants?.[0]) {
+            setSelectedWeight(localProd.weightVariants[0].label);
+          }
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadProductDetails();
+  }, [productId, products]);
 
   const toggleNutrition = () => {
     setIsNutritionExpanded(!isNutritionExpanded);
@@ -80,12 +159,9 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
   }
 
   // ── Variant calculations ──────────────────────
-  let multiplier = 1.0;
-  if (selectedWeight === '250g') multiplier = 0.6;
-  if (selectedWeight === '1kg') multiplier = 1.8;
-
-  const currentPrice = product.price * multiplier;
-  const originalPrice = currentPrice * 1.12; // 12% mock discount
+  const selectedVariant = product.weightVariants?.find((v) => v.label === selectedWeight) || product.weightVariants?.[0];
+  const currentPrice = selectedVariant ? selectedVariant.price : product.price;
+  const originalPrice = selectedVariant?.compareAtPrice || (currentPrice * 1.12);
 
   const isFavorited = savedProducts.includes(product.id);
   const cartItem = cart.find((item) => item.product.id === product.id);
@@ -157,25 +233,29 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
         {/* Horizontal Image Gallery */}
         <View style={[styles.galleryContainer, { backgroundColor: theme.colors.surfaceAlt }]}>
           <FlatList
-            data={[1, 2, 3]} // Mock 3 slides
-            keyExtractor={(item) => item.toString()}
+            data={product.images && product.images.length > 0 ? product.images : [null]}
+            keyExtractor={(item, index) => index.toString()}
             horizontal
             pagingEnabled
             showsHorizontalScrollIndicator={false}
             onMomentumScrollEnd={handleImageScroll}
-            renderItem={() => (
+            renderItem={({ item }) => (
               <View style={styles.gallerySlide}>
-                {PRODUCT_IMAGES[product.id] ? (
+                {item ? (
+                  <Image source={{ uri: item }} style={styles.galleryImage} resizeMode="cover" />
+                ) : PRODUCT_IMAGES[product.id] ? (
                   <Image source={PRODUCT_IMAGES[product.id]} style={styles.galleryImage} resizeMode="cover" />
                 ) : (
-                  <Typography style={styles.galleryEmoji}>{product.icon}</Typography>
+                  <View style={[styles.galleryImage, { alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.surfaceAlt }]}>
+                    <Typography style={{ fontSize: 72 }}>🍖</Typography>
+                  </View>
                 )}
               </View>
             )}
           />
           {/* Gallery Pagination Indicators */}
           <View style={styles.galleryIndicators}>
-            {[1, 2, 3].map((_, index) => (
+            {(product.images && product.images.length > 0 ? product.images : [null]).map((_, index) => (
               <View
                 key={index}
                 style={[
@@ -207,15 +287,7 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
             {product.name}
           </Typography>
 
-          <View style={styles.ratingRow}>
-            <Ionicons name="star" size={16} color={theme.colors.rating} />
-            <Typography variant="body" color="textPrimary" style={styles.ratingBold}>
-              {product.rating}
-            </Typography>
-            <Typography variant="bodySmall" color="textSecondary" style={styles.reviewsCount}>
-              · (128 verified reviews)
-            </Typography>
-          </View>
+          {/* Rating row removed */}
 
           <View style={[styles.divider, { backgroundColor: theme.colors.border }]} />
 
@@ -224,7 +296,7 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
             Select Weight
           </Typography>
           <WeightSelector
-            weights={['250g', '500g', '1kg']}
+            weights={product.weightVariants?.map((v) => v.label) || ['500g']}
             selectedWeight={selectedWeight}
             onSelectWeight={setSelectedWeight}
           />
@@ -272,21 +344,29 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
               <View style={styles.nutritionItem}>
                 <Typography variant="caption" color="textSecondary">Protein</Typography>
                 <Typography variant="body" color="textPrimary" style={styles.nutritionVal}>
-                  22g
+                  {product.nutritionalInfo?.protein ?? 22}g
                 </Typography>
               </View>
               <View style={styles.nutritionItem}>
                 <Typography variant="caption" color="textSecondary">Fat</Typography>
                 <Typography variant="body" color="textPrimary" style={styles.nutritionVal}>
-                  14g
+                  {product.nutritionalInfo?.fat ?? 14}g
                 </Typography>
               </View>
               <View style={styles.nutritionItem}>
                 <Typography variant="caption" color="textSecondary">Energy</Typography>
                 <Typography variant="body" color="textPrimary" style={styles.nutritionVal}>
-                  198 kcal
+                  {product.nutritionalInfo?.calories ?? 198} kcal
                 </Typography>
               </View>
+              {product.nutritionalInfo?.carbohydrates !== undefined && (
+                <View style={styles.nutritionItem}>
+                  <Typography variant="caption" color="textSecondary">Carbs</Typography>
+                  <Typography variant="body" color="textPrimary" style={styles.nutritionVal}>
+                    {product.nutritionalInfo.carbohydrates}g
+                  </Typography>
+                </View>
+              )}
             </View>
           )}
 
@@ -311,10 +391,14 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
                 style={styles.similarCard}
                 onPress={() => navigation.navigate('ProductDetail', { productId: item.id })}
               >
-                {PRODUCT_IMAGES[item.id] ? (
+                {item.imageUri ? (
+                  <Image source={{ uri: item.imageUri }} style={styles.similarImage} resizeMode="cover" />
+                ) : PRODUCT_IMAGES[item.id] ? (
                   <Image source={PRODUCT_IMAGES[item.id]} style={styles.similarImage} resizeMode="cover" />
                 ) : (
-                  <Typography style={styles.similarEmoji}>{item.icon}</Typography>
+                  <View style={[styles.similarImage, { backgroundColor: theme.colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' }]}>
+                    <Typography style={{ fontSize: 24 }}>🍖</Typography>
+                  </View>
                 )}
                 <Typography variant="bodySmall" color="textPrimary" style={styles.similarName} numberOfLines={1}>
                   {item.name}

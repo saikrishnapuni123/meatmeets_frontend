@@ -45,7 +45,7 @@ export default function LoginScreen() {
     setIsLoading(true);
     try {
       const fullPhone = `+91${cleaned}`;
-      await sendOtp(fullPhone);
+      await sendOtp(fullPhone, 'login');
       setIsLoading(false);
       navigation.navigate('OTPVerification', {
         phone: fullPhone,

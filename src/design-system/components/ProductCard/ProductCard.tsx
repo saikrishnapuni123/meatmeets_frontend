@@ -18,9 +18,8 @@ export interface MiniProduct {
   category: string;
   weight: string;
   price: number;
-  rating: number;
   badge: string;
-  icon: string;
+  imageUri?: string;
 }
 
 export interface ProductCardProps {
@@ -50,10 +49,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <Badge label={product.badge} />
       </View>
 
-      {PRODUCT_IMAGES[product.id] ? (
+      {product.imageUri ? (
+        <Image source={{ uri: product.imageUri }} style={styles.productImage} resizeMode="cover" />
+      ) : PRODUCT_IMAGES[product.id] ? (
         <Image source={PRODUCT_IMAGES[product.id]} style={styles.productImage} resizeMode="cover" />
       ) : (
-        <Typography style={styles.productEmoji}>{product.icon}</Typography>
+        <View style={[styles.productImage, { backgroundColor: theme.colors.surfaceAlt, alignItems: 'center', justifyContent: 'center', height: 100, borderRadius: 8 }]}>
+          <Typography style={{ fontSize: 32 }}>🍖</Typography>
+        </View>
       )}
 
       <View style={styles.productDetails}>
@@ -63,13 +66,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <Typography variant="caption" color="textSecondary" style={{ marginTop: 2 }}>
           {product.weight}
         </Typography>
-
-        <View style={styles.ratingRow}>
-          <Ionicons name="star" size={12} color={theme.colors.rating} />
-          <Typography variant="caption" color="textPrimary" style={styles.ratingText}>
-            {product.rating}
-          </Typography>
-        </View>
 
         <View style={styles.priceRow}>
           <Typography variant="price">₹{Math.round(product.price * 10)}</Typography>

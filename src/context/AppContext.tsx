@@ -8,7 +8,24 @@ import {
   getRefreshToken,
   setSessionExpiredCallback,
 } from '../services/apiClient';
+import { API_BASE_URL } from '../config/api';
 
+
+export interface WeightVariant {
+  weight: number;
+  label: string;
+  price: number;
+  compareAtPrice?: number;
+  sku: string;
+}
+
+export interface NutritionalInfo {
+  calories: number;
+  protein: number;
+  fat: number;
+  carbohydrates: number;
+  per100g: boolean;
+}
 
 export interface Product {
   id: string;
@@ -20,6 +37,10 @@ export interface Product {
   badge: string;
   icon: string;
   description: string;
+  images: string[];
+  imageUri?: string;
+  weightVariants: WeightVariant[];
+  nutritionalInfo?: NutritionalInfo;
 }
 
 export interface CartItem {
@@ -108,6 +129,8 @@ export const PRODUCTS: Product[] = [
     badge: 'Tender Cut',
     icon: '🥩',
     description: 'Fresh, pasture-raised boneless mutton, hand-diced into bite-sized cubes. Incredibly lean, tender, and rich in flavor. Ideal for classic curries, stews, and succulent mutton tikka.',
+    images: [],
+    weightVariants: [{ weight: 500, label: '500g', price: 18.99, sku: 'M-500' }],
   },
   {
     id: '2',
@@ -119,6 +142,8 @@ export const PRODUCTS: Product[] = [
     badge: 'Curry Cut',
     icon: '🍖',
     description: 'A premium mix of shoulder and leg cuts with bone. The bone marrow adds deep, rich flavor and gelatinous thickness to stews, slow-cooked curries, and biryanis.',
+    images: [],
+    weightVariants: [{ weight: 1000, label: '1kg', price: 24.99, sku: 'M-1000' }],
   },
   {
     id: '3',
@@ -130,6 +155,8 @@ export const PRODUCTS: Product[] = [
     badge: 'Iron Rich',
     icon: '🥩',
     description: 'Fresh, nutrient-dense mutton liver. High in iron, protein, and essential vitamins. Soft and velvety texture when prepared right. Best enjoyed pan-seared with sautéed onions, green chilies, and traditional spices.',
+    images: [],
+    weightVariants: [{ weight: 250, label: '250g', price: 8.50, sku: 'M-250' }],
   },
   {
     id: '4',
@@ -141,6 +168,8 @@ export const PRODUCTS: Product[] = [
     badge: 'Premium Quality',
     icon: '🥩',
     description: 'Tender and fresh mutton kidneys, carefully cleaned and prepared. A delicacy known for its unique texture and robust, earthy flavor. Perfect for sautéing or slow-cooking in spiced gravies.',
+    images: [],
+    weightVariants: [{ weight: 250, label: '250g', price: 9.00, sku: 'MK-250' }],
   },
 ];
 
@@ -304,7 +333,7 @@ interface AppContextType {
   deleteAddress: (id: string) => void;
   setDefaultAddress: (id: string) => void;
   updateProfile: (name: string, email: string, avatarUri?: string) => Promise<void> | void;
-  sendOtp: (phone: string) => Promise<any>;
+  sendOtp: (phone: string, type?: 'login' | 'signup') => Promise<any>;
   verifyOtp: (phone: string, otp: string, isSignup?: boolean, name?: string, email?: string) => Promise<any>;
   login: (email: string) => void;
   logout: () => Promise<void> | void;
@@ -318,6 +347,7 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [products, setProducts] = useState<Product[]>(PRODUCTS);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [savedProducts, setSavedProducts] = useState<string[]>(['1', '4']);
   const [orders, setOrders] = useState<Order[]>(MOCK_ORDERS);
@@ -359,6 +389,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
 
     restoreSession();
+    fetchProducts();
 
     setSessionExpiredCallback(() => {
       setUser({
@@ -372,8 +403,76 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   }, []);
 
-  const sendOtp = async (phone: string) => {
-    return await apiClient.post('/auth/send-otp', { phone });
+  const fetchProducts = async () => {
+    try {
+      const res = await apiClient.get('/products');
+      if (res.success && res.data && res.data.products) {
+        const mapped = res.data.products.map((p: any) => {
+          const catName = p.categoryId?.name || 'Mutton';
+          const firstVariant = p.weightVariants && p.weightVariants[0];
+          const weightLabel = firstVariant?.label || '500g';
+          const frontendPrice = firstVariant ? firstVariant.price / 1000 : 0;
+          const badge = p.freshnessTags?.[0] || 'Fresh Cut';
+          
+          const firstImage = p.images?.[0];
+          let imageUri = undefined;
+          if (firstImage) {
+            imageUri = firstImage.startsWith('http') 
+              ? firstImage 
+              : API_BASE_URL.replace('/api', '') + firstImage;
+          }
+
+          const mappedVariants = (p.weightVariants || []).map((v: any) => ({
+            weight: v.weight,
+            label: v.label,
+            price: v.price / 1000,
+            compareAtPrice: v.compareAtPrice ? v.compareAtPrice / 1000 : undefined,
+            sku: v.sku,
+          }));
+
+          const tagsJoined = (p.tags || []).join(' ').toLowerCase();
+          const isBoneless = tagsJoined.includes('boneless') || p.name.toLowerCase().includes('boneless');
+          const isLiver = tagsJoined.includes('liver') || p.name.toLowerCase().includes('liver');
+          const isKidney = tagsJoined.includes('kidney') || p.name.toLowerCase().includes('kidney');
+          
+          let icon = '🍖';
+          if (isBoneless || isLiver || isKidney) {
+            icon = '🥩';
+          }
+
+          return {
+            id: p._id,
+            name: p.name,
+            category: catName,
+            weight: weightLabel,
+            price: frontendPrice,
+            rating: 4.8,
+            badge: badge,
+            icon: icon,
+            description: p.description || '',
+            images: (p.images || []).map((img: string) => 
+              img.startsWith('http') ? img : API_BASE_URL.replace('/api', '') + img
+            ),
+            imageUri: imageUri,
+            weightVariants: mappedVariants,
+            nutritionalInfo: p.nutritionalInfo ? {
+              calories: p.nutritionalInfo.calories,
+              protein: p.nutritionalInfo.protein,
+              fat: p.nutritionalInfo.fat,
+              carbohydrates: p.nutritionalInfo.carbohydrates,
+              per100g: p.nutritionalInfo.per100g,
+            } : undefined,
+          };
+        });
+        setProducts(mapped);
+      }
+    } catch (e) {
+      console.error('Failed to fetch products:', e);
+    }
+  };
+
+  const sendOtp = async (phone: string, type?: 'login' | 'signup') => {
+    return await apiClient.post('/auth/send-otp', { phone, type });
   };
 
   const verifyOtp = async (
@@ -611,7 +710,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   return (
     <AppContext.Provider
       value={{
-        products: PRODUCTS,
+        products,
         cart,
         savedProducts,
         orders,
