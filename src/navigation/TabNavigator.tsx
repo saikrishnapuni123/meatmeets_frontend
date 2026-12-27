@@ -12,6 +12,12 @@ import { fontFamily } from '../design-system/tokens/typography';
 
 const Tab = createBottomTabNavigator();
 
+const TAB_LABELS: Record<string, string> = {
+  HomeTab: 'Home',
+  CartTab: 'Cart',
+  ProfileTab: 'Profile',
+};
+
 export default function TabNavigator() {
   const { theme } = useTheme();
 
@@ -53,13 +59,7 @@ export default function TabNavigator() {
           },
           tabBarActiveTintColor: theme.colors.primary,
           tabBarInactiveTintColor: theme.colors.textSecondary,
-          tabBarLabel: ({ children }) => {
-            let label = children;
-            if (children === 'HomeTab') label = 'Home';
-            if (children === 'CartTab') label = 'Cart';
-            if (children === 'ProfileTab') label = 'Profile';
-            return label;
-          },
+          tabBarLabel: TAB_LABELS[route.name],
           tabBarStyle: {
             display,
             backgroundColor: theme.colors.surface,

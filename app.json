@@ -27,7 +27,6 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "@react-native-google-signin/google-signin",
       "expo-image",
       "expo-splash-screen",
       "expo-status-bar",
@@ -35,8 +34,9 @@
     ],
     "extra": {
       "eas": {
-        "projectId": "63fd45dd-e3ed-47b6-a33a-5bee678e3548"
+        "projectId": "8fc0384c-e9ee-46ef-888e-c6f17e9a73b6"
       }
-    }
+    },
+    "owner": "sai_krishna_123"
   }
 }
