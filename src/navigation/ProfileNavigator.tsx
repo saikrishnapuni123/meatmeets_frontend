@@ -14,7 +14,6 @@ import EditAddressScreen from '../screens/Profile/EditAddressScreen';
 import OrderHistoryScreen from '../screens/Profile/OrderHistoryScreen';
 import OrderDetailScreen from '../screens/Profile/OrderDetailScreen';
 import LiveOrderTrackingScreen from '../screens/Profile/LiveOrderTrackingScreen';
-import NotificationsScreen from '../screens/Profile/NotificationsScreen';
 import SettingsScreen from '../screens/Profile/SettingsScreen';
 
 const Stack = createNativeStackNavigator<ProfileStackParamList>();
@@ -36,7 +35,6 @@ export default function ProfileNavigator() {
       <Stack.Screen name="OrderHistory" component={OrderHistoryScreen} />
       <Stack.Screen name="OrderDetail" component={OrderDetailScreen} />
       <Stack.Screen name="LiveOrderTracking" component={LiveOrderTrackingScreen} />
-      <Stack.Screen name="Notifications" component={NotificationsScreen} />
       <Stack.Screen name="Settings" component={SettingsScreen} />
     </Stack.Navigator>
   );

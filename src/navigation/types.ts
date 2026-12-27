@@ -35,7 +35,6 @@ export type ProfileStackParamList = {
   OrderHistory: undefined;
   OrderDetail: { orderId: string };
   LiveOrderTracking: { orderId: string };
-  Notifications: undefined;
   Settings: undefined;
 };
 

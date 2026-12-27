@@ -26,9 +26,7 @@ import { borderRadius, borderWidth } from '../../design-system/tokens/shape';
 export default function ProfileScreen() {
   const { theme } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<ProfileStackParamList>>();
-  const { user, notifications, logout } = useApp();
-
-  const unreadCount = notifications.filter((n) => n.isUnread).length;
+  const { user, logout } = useApp();
 
   const [logoutDialogVisible, setLogoutDialogVisible] = useState(false);
   const [helpDialogVisible, setHelpDialogVisible] = useState(false);
@@ -48,12 +46,6 @@ export default function ProfileScreen() {
       icon: 'location-outline',
       label: 'Addresses',
       route: 'AddressList' as const,
-    },
-    {
-      icon: 'notifications-outline',
-      label: 'Notifications',
-      route: 'Notifications' as const,
-      badgeCount: unreadCount,
     },
     {
       icon: 'settings-outline',
@@ -91,11 +83,8 @@ export default function ProfileScreen() {
         >
           <View style={styles.heroRow}>
             <Avatar
-              source={user.avatarUri}
               name={user.name}
               size={80}
-              showEditOverlay
-              onEditPress={() => navigation.navigate('EditProfile')}
             />
             <View style={styles.heroDetails}>
               <Typography variant="h3" color="textPrimary">
@@ -124,11 +113,6 @@ export default function ProfileScreen() {
                   iconName={item.icon as any}
                   noIconBackground
                   isDestructive={item.isDestructive}
-                  rightComponent={
-                    item.badgeCount !== undefined && item.badgeCount > 0 ? (
-                      <View style={[styles.redDot, { backgroundColor: theme.colors.error }]} />
-                    ) : undefined
-                  }
                   onPress={
                     item.onPress
                       ? item.onPress

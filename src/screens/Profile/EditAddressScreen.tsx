@@ -17,12 +17,12 @@ import {
   Typography,
   Input,
   Button,
-  TrackingMap,
   StackScreenHeader,
   ConfirmDialog,
 } from '../../design-system/components';
 import { spacing, inset, screenPadding, gap } from '../../design-system/tokens/spacing';
 import { borderRadius, borderWidth } from '../../design-system/tokens/shape';
+import * as Location from 'expo-location';
 
 type EditAddressRouteProp = RouteProp<ProfileStackParamList, 'EditAddress'>;
 
@@ -63,6 +63,52 @@ export default function EditAddressScreen() {
   const [errorDialogVisible, setErrorDialogVisible] = useState(false);
   const [successDialogVisible, setSuccessDialogVisible] = useState(false);
 
+  const [detectingLocation, setDetectingLocation] = useState(false);
+  const [locationError, setLocationError] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+
+  const handleAutoDetectLocation = async () => {
+    setDetectingLocation(true);
+    setLocationError('');
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        setLocationError('Permission to access location was denied. Please allow location permissions in settings.');
+        setDetectingLocation(false);
+        return;
+      }
+
+      const location = await Location.getCurrentPositionAsync({});
+      const coords = location.coords;
+
+      // Reverse geocode
+      const [geocode] = await Location.reverseGeocodeAsync({
+        latitude: coords.latitude,
+        longitude: coords.longitude,
+      });
+
+      if (geocode) {
+        setAddressLine1(geocode.name || geocode.street || '');
+        setAddressLine2(geocode.subregion || geocode.district || '');
+        setPincode(geocode.postalCode || '');
+        setCity(geocode.city || geocode.subregion || '');
+        setState(geocode.region || '');
+        
+        if (geocode.postalCode) {
+          setPincodeSuccess(`Detected location: ${geocode.city || geocode.subregion}, ${geocode.region || ''}`);
+          setPincodeError('');
+        }
+      } else {
+        setLocationError('Could not geocode the detected location. Please enter details manually.');
+      }
+    } catch (e) {
+      console.error('Location auto-detect error:', e);
+      setLocationError('Error detecting location. Please make sure location services are enabled.');
+    } finally {
+      setDetectingLocation(false);
+    }
+  };
+
   const fetchPincodeDetails = async (pin: string) => {
     if (pin.length !== 6) return;
     setPincodeLoading(true);
@@ -94,28 +140,34 @@ export default function EditAddressScreen() {
     }
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!recipientName || !phone || !addressLine1 || !pincode || !city || !state) {
       setErrorDialogVisible(true);
       return;
     }
 
-    updateAddress(addressId, {
-      label,
-      recipientName,
-      phone,
-      addressLine1,
-      addressLine2: addressLine2 || undefined,
-      pincode,
-      city,
-      state,
-      isDefault,
-    });
-
-    setSuccessDialogVisible(true);
+    setIsSaving(true);
+    try {
+      await updateAddress(addressId, {
+        label,
+        recipientName,
+        phone,
+        addressLine1,
+        addressLine2: addressLine2 || undefined,
+        pincode,
+        city,
+        state,
+        isDefault,
+      });
+      setIsSaving(false);
+      setSuccessDialogVisible(true);
+    } catch (err) {
+      setIsSaving(false);
+      setLocationError('Failed to save address changes. Please try again.');
+    }
   };
 
-  const isFormValid = recipientName.trim() && phone.trim() && addressLine1.trim() && pincode.length === 6 && city.trim() && state.trim();
+  const isFormValid = recipientName.trim() && phone.trim() && addressLine1.trim() && pincode.length === 6 && city.trim() && state.trim() && !isSaving;
 
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
@@ -265,15 +317,39 @@ export default function EditAddressScreen() {
           </View>
         </View>
 
-        {/* Map Location Preview */}
+        {/* Location Auto-Detection */}
         <View style={styles.formGroup}>
-          <Typography variant="bodySmall" color="textSecondary" style={styles.inputLabel}>
-            Delivery Location Preview
-          </Typography>
-          <TrackingMap
-            deliveryLatitude={17.385}
-            deliveryLongitude={78.4867}
-          />
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={handleAutoDetectLocation}
+            disabled={detectingLocation}
+            style={[
+              styles.detectButton,
+              {
+                borderColor: theme.colors.primary,
+                backgroundColor: theme.colors.primaryLight,
+              },
+            ]}
+          >
+            {detectingLocation ? (
+              <ActivityIndicator size="small" color={theme.colors.primary} />
+            ) : (
+              <Ionicons name="locate-outline" size={20} color={theme.colors.primary} />
+            )}
+            <Typography
+              variant="body"
+              color="primary"
+              style={{ marginLeft: gap.sm, fontWeight: '700' }}
+            >
+              {detectingLocation ? 'Detecting Location...' : 'Auto-Detect Current Location'}
+            </Typography>
+          </TouchableOpacity>
+
+          {locationError ? (
+            <Typography variant="caption" color="error" style={{ marginTop: 4 }}>
+              {locationError}
+            </Typography>
+          ) : null}
         </View>
 
         {/* Default Switch */}
@@ -293,9 +369,10 @@ export default function EditAddressScreen() {
       {/* Save Button */}
       <View style={[styles.bottomBar, { backgroundColor: theme.colors.background, borderTopColor: theme.colors.border }]}>
         <Button
-          title="Save Changes"
+          title={isSaving ? 'Saving Changes...' : 'Save Changes'}
           onPress={handleSave}
           disabled={!isFormValid}
+          loading={isSaving}
           style={{ backgroundColor: isFormValid ? theme.colors.primary : theme.colors.borderStrong }}
         />
       </View>
@@ -398,5 +475,14 @@ const styles = StyleSheet.create({
     paddingTop: inset.md,
     paddingBottom: 40,
     borderTopWidth: borderWidth.thin,
+  },
+  detectButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 12,
+    borderWidth: 1.5,
+    borderRadius: borderRadius.md,
+    marginBottom: inset.md,
   },
 });

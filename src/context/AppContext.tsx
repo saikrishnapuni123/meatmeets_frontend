@@ -328,11 +328,11 @@ interface AppContextType {
   placeOrder: (total: number, addressId?: string) => Order;
   addPaymentMethod: (card: Omit<PaymentMethod, 'id'>) => void;
   deletePaymentMethod: (id: string) => void;
-  addAddress: (address: Omit<Address, 'id'>) => void;
-  updateAddress: (id: string, address: Partial<Omit<Address, 'id'>>) => void;
-  deleteAddress: (id: string) => void;
-  setDefaultAddress: (id: string) => void;
-  updateProfile: (name: string, email: string, avatarUri?: string) => Promise<void> | void;
+  addAddress: (address: Omit<Address, 'id'>) => Promise<void> | void;
+  updateAddress: (id: string, address: Partial<Omit<Address, 'id'>>) => Promise<void> | void;
+  deleteAddress: (id: string) => Promise<void> | void;
+  setDefaultAddress: (id: string) => Promise<void> | void;
+  updateProfile: (name: string, email: string) => Promise<void> | void;
   sendOtp: (phone: string, type?: 'login' | 'signup') => Promise<any>;
   verifyOtp: (phone: string, otp: string, isSignup?: boolean, name?: string, email?: string) => Promise<any>;
   login: (email: string) => void;
@@ -354,7 +354,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([
     { id: '1', cardholder: 'Gourmet Chef', cardNumber: '•••• •••• •••• 4321', expiry: '12/29' },
   ]);
-  const [addresses, setAddresses] = useState<Address[]>([MOCK_ADDRESS_1, MOCK_ADDRESS_2]);
+  const [addresses, setAddresses] = useState<Address[]>([]);
   const [notifications, setNotifications] = useState<Notification[]>(MOCK_NOTIFICATIONS);
   const [user, setUser] = useState<User>({
     name: '',
@@ -363,6 +363,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     membership: 'Silver Member',
     loggedIn: false,
   });
+
+  const fetchAddresses = async () => {
+    try {
+      const res = await apiClient.get('/addresses');
+      if (res.success && res.data) {
+        const mapped = res.data.map((addr: any) => ({
+          id: addr._id,
+          label: addr.label || 'Home',
+          recipientName: addr.recipientName || '',
+          phone: addr.phone || '',
+          addressLine1: addr.line1 || '',
+          addressLine2: addr.line2 || '',
+          pincode: addr.pincode || '',
+          city: addr.city || '',
+          state: addr.state || '',
+          isDefault: !!addr.isDefault,
+        }));
+        setAddresses(mapped);
+      }
+    } catch (e) {
+      console.error('Failed to fetch addresses:', e);
+    }
+  };
 
   useEffect(() => {
     const restoreSession = async () => {
@@ -381,6 +404,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               loggedIn: true,
             });
             await AsyncStorage.setItem('@meatmeets/user_profile', JSON.stringify(userData));
+            fetchAddresses();
           }
         }
       } catch (e) {
@@ -511,6 +535,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       setUser(appUser);
       await AsyncStorage.setItem('@meatmeets/user_profile', JSON.stringify(finalUser));
+      fetchAddresses();
       return res;
     }
     throw new Error('Authentication failed');
@@ -589,45 +614,122 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setPaymentMethods((prev) => prev.filter((c) => c.id !== id));
   };
 
-  const addAddress = (address: Omit<Address, 'id'>) => {
-    const newAddress: Address = { ...address, id: Math.random().toString() };
-    setAddresses((prev) => {
-      if (address.isDefault) {
-        return [...prev.map((a) => ({ ...a, isDefault: false })), newAddress];
-      }
-      return [...prev, newAddress];
-    });
-  };
-
-  const updateAddress = (id: string, address: Partial<Omit<Address, 'id'>>) => {
-    setAddresses((prev) =>
-      prev.map((a) => {
-        if (a.id !== id) return address.isDefault ? { ...a, isDefault: false } : a;
-        return { ...a, ...address };
-      })
-    );
-  };
-
-  const deleteAddress = (id: string) => {
-    setAddresses((prev) => prev.filter((a) => a.id !== id));
-  };
-
-  const setDefaultAddress = (id: string) => {
-    setAddresses((prev) =>
-      prev.map((a) => ({ ...a, isDefault: a.id === id }))
-    );
-  };
-
-  const updateProfile = async (name: string, email: string, avatarUri?: string) => {
+  const addAddress = async (address: Omit<Address, 'id'>) => {
     try {
-      const res = await apiClient.patch('/users/me', { name, email, avatar: avatarUri });
+      const payload = {
+        label: address.label,
+        recipientName: address.recipientName,
+        phone: address.phone,
+        line1: address.addressLine1,
+        line2: address.addressLine2,
+        pincode: address.pincode,
+        city: address.city,
+        state: address.state,
+        isDefault: address.isDefault,
+      };
+      const res = await apiClient.post('/addresses', payload);
+      if (res.success && res.data) {
+        const newAddr: Address = {
+          id: res.data._id,
+          label: res.data.label || 'Home',
+          recipientName: res.data.recipientName || '',
+          phone: res.data.phone || '',
+          addressLine1: res.data.line1 || '',
+          addressLine2: res.data.line2 || '',
+          pincode: res.data.pincode || '',
+          city: res.data.city || '',
+          state: res.data.state || '',
+          isDefault: !!res.data.isDefault,
+        };
+        setAddresses((prev) => {
+          if (newAddr.isDefault) {
+            return [...prev.map((a) => ({ ...a, isDefault: false })), newAddr];
+          }
+          return [...prev, newAddr];
+        });
+      }
+    } catch (e) {
+      console.error('Failed to add address:', e);
+      throw e;
+    }
+  };
+
+  const updateAddress = async (id: string, address: Partial<Omit<Address, 'id'>>) => {
+    try {
+      const payload = {
+        label: address.label,
+        recipientName: address.recipientName,
+        phone: address.phone,
+        line1: address.addressLine1,
+        line2: address.addressLine2,
+        pincode: address.pincode,
+        city: address.city,
+        state: address.state,
+        isDefault: address.isDefault,
+      };
+      const res = await apiClient.put(`/addresses/${id}`, payload);
+      if (res.success && res.data) {
+        const updatedAddr: Address = {
+          id: res.data._id,
+          label: res.data.label || 'Home',
+          recipientName: res.data.recipientName || '',
+          phone: res.data.phone || '',
+          addressLine1: res.data.line1 || '',
+          addressLine2: res.data.line2 || '',
+          pincode: res.data.pincode || '',
+          city: res.data.city || '',
+          state: res.data.state || '',
+          isDefault: !!res.data.isDefault,
+        };
+        setAddresses((prev) =>
+          prev.map((a) => {
+            if (a.id !== id) return updatedAddr.isDefault ? { ...a, isDefault: false } : a;
+            return updatedAddr;
+          })
+        );
+      }
+    } catch (e) {
+      console.error('Failed to update address:', e);
+      throw e;
+    }
+  };
+
+  const deleteAddress = async (id: string) => {
+    try {
+      const res = await apiClient.delete(`/addresses/${id}`);
+      if (res.success) {
+        setAddresses((prev) => prev.filter((a) => a.id !== id));
+      }
+    } catch (e) {
+      console.error('Failed to delete address:', e);
+      throw e;
+    }
+  };
+
+  const setDefaultAddress = async (id: string) => {
+    try {
+      const res = await apiClient.patch(`/addresses/${id}/set-default`);
+      if (res.success) {
+        setAddresses((prev) =>
+          prev.map((a) => ({ ...a, isDefault: a.id === id }))
+        );
+      }
+    } catch (e) {
+      console.error('Failed to set default address:', e);
+      throw e;
+    }
+  };
+
+  const updateProfile = async (name: string, email: string) => {
+    try {
+      const res = await apiClient.patch('/users/me', { name, email });
       if (res.success && res.data) {
         const updated = res.data;
         setUser((prev) => ({
           ...prev,
           name: updated.name || name,
           email: updated.email || email,
-          avatarUri: updated.avatar || avatarUri,
+          avatarUri: undefined,
         }));
         await AsyncStorage.setItem('@meatmeets/user_profile', JSON.stringify(updated));
       }
@@ -665,6 +767,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         membership: 'Silver Member',
         loggedIn: false,
       });
+      setAddresses([]);
       clearCart();
     }
   };

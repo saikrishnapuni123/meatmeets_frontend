@@ -3,9 +3,7 @@ import {
   View,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
 } from 'react-native';
-import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -31,39 +29,22 @@ export default function EditProfileScreen() {
 
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(user.email);
-  const [avatarUri, setAvatarUri] = useState(user.avatarUri || '');
   const [isLoading, setIsLoading] = useState(false);
-  const [permissionDialogVisible, setPermissionDialogVisible] = useState(false);
   const [successDialogVisible, setSuccessDialogVisible] = useState(false);
 
-  const handlePickImage = async () => {
-    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
-
-    if (!permissionResult.granted) {
-      setPermissionDialogVisible(true);
-      return;
-    }
-
-    const pickerResult = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.8,
-    });
-
-    if (!pickerResult.canceled && pickerResult.assets && pickerResult.assets.length > 0) {
-      setAvatarUri(pickerResult.assets[0].uri);
-    }
-  };
-
-  const isDirty = name !== user.name || email !== user.email || avatarUri !== (user.avatarUri || '');
+  const isDirty = name !== user.name || email !== user.email;
 
   const handleSave = () => {
     setIsLoading(true);
-    setTimeout(() => {
-      updateProfile(name, email, avatarUri);
-      setIsLoading(false);
-      setSuccessDialogVisible(true);
+    setTimeout(async () => {
+      try {
+        await updateProfile(name, email);
+        setIsLoading(false);
+        setSuccessDialogVisible(true);
+      } catch (err) {
+        setIsLoading(false);
+        console.error('Failed to save profile changes', err);
+      }
     }, 1000);
   };
 
@@ -88,15 +69,9 @@ export default function EditProfileScreen() {
         {/* Profile Pic Section */}
         <View style={styles.avatarSection}>
           <Avatar
-            source={avatarUri}
             name={name}
             size={100}
-            showEditOverlay
-            onEditPress={handlePickImage}
           />
-          <Typography variant="bodySmall" color="textSecondary" style={{ marginTop: gap.sm }}>
-            Tap to change photo
-          </Typography>
         </View>
 
         {/* Inputs */}
@@ -157,20 +132,7 @@ export default function EditProfileScreen() {
         />
       </View>
 
-      {/* Gallery permission dialog */}
-      <ConfirmDialog
-        visible={permissionDialogVisible}
-        title="Permission Required"
-        message="We need access to your photo gallery to update your profile photo."
-        iconName="images-outline"
-        iconVariant="warning"
-        confirmAction={{
-          label: 'Got It',
-          variant: 'primary',
-          onPress: () => setPermissionDialogVisible(false),
-        }}
-        onDismiss={() => setPermissionDialogVisible(false)}
-      />
+      {/* Gallery permission dialog removed */}
 
       {/* Save success dialog */}
       <ConfirmDialog

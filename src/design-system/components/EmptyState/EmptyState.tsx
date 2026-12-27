@@ -49,6 +49,7 @@ const styles = StyleSheet.create({
   },
   emoji: {
     fontSize: 54,
+    lineHeight: 64,
     marginBottom: spacing[4],
   },
   title: {

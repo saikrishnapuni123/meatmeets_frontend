@@ -7,7 +7,6 @@ import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
 import { useTheme } from '../design-system/themes/ThemeContext';
 import HomeNavigator from './HomeNavigator';
 import CartNavigator from './CartNavigator';
-import AlertsScreen from '../screens/Alerts';
 import ProfileNavigator from './ProfileNavigator';
 import { fontFamily } from '../design-system/tokens/typography';
 
@@ -43,9 +42,6 @@ export default function TabNavigator() {
               case 'CartTab':
                 iconName = focused ? 'cart' : 'cart-outline';
                 break;
-              case 'AlertsTab':
-                iconName = focused ? 'notifications' : 'notifications-outline';
-                break;
               case 'ProfileTab':
                 iconName = focused ? 'person' : 'person-outline';
                 break;
@@ -61,7 +57,6 @@ export default function TabNavigator() {
             let label = children;
             if (children === 'HomeTab') label = 'Home';
             if (children === 'CartTab') label = 'Cart';
-            if (children === 'AlertsTab') label = 'Alerts';
             if (children === 'ProfileTab') label = 'Profile';
             return label;
           },
@@ -93,7 +88,6 @@ export default function TabNavigator() {
     >
       <Tab.Screen name="HomeTab" component={HomeNavigator} />
       <Tab.Screen name="CartTab" component={CartNavigator} />
-      <Tab.Screen name="AlertsTab" component={AlertsScreen} />
       <Tab.Screen name="ProfileTab" component={ProfileNavigator} />
     </Tab.Navigator>
   );

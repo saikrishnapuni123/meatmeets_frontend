@@ -59,3 +59,11 @@ export const palette = {
   white: '#FFFFFF',
   transparent: 'transparent',
 };
+
+export const avatarColors = [
+  { bg: '#A84D38', text: '#FFFFFF', name: 'clay' },     // Terracotta clay
+  { bg: '#2C4D43', text: '#E3C59E', name: 'forest' },   // Forest green with warm beige text
+  { bg: '#3C4043', text: '#FFD96B', name: 'slate' },    // Charcoal slate with gold text
+  { bg: '#B08038', text: '#FFF8E7', name: 'ochre' },    // Bronze ochre with warm cream text
+  { bg: '#2E6F7A', text: '#E7F2F3', name: 'teal' },     // Dark teal with pale ice-blue text
+];

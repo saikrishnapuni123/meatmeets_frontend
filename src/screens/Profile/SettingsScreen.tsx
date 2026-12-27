@@ -30,7 +30,6 @@ export default function SettingsScreen() {
 
   const [pushEnabled, setPushEnabled] = useState(true);
   const [pushInfoVisible, setPushInfoVisible] = useState(false);
-  const [deleteConfirmVisible, setDeleteConfirmVisible] = useState(false);
   const [linkErrorVisible, setLinkErrorVisible] = useState(false);
 
   const handlePushToggle = (value: boolean) => {
@@ -38,10 +37,6 @@ export default function SettingsScreen() {
     if (value) {
       setPushInfoVisible(true);
     }
-  };
-
-  const handleDeleteAccount = () => {
-    setDeleteConfirmVisible(true);
   };
 
   const handleOpenLink = (url: string) => {
@@ -141,19 +136,7 @@ export default function SettingsScreen() {
           />
         </Card>
 
-        {/* SECTION: Account Actions */}
-        <Typography variant="overline" color="textSecondary" style={styles.sectionLabel}>
-          Account Actions
-        </Typography>
-        <Card style={[styles.groupCard, { marginBottom: inset.xl }]} elevation="xs">
-          {/* Delete Account */}
-          <ListItem
-            title="Delete Account"
-            iconName="trash-outline"
-            isDestructive
-            onPress={handleDeleteAccount}
-          />
-        </Card>
+        {/* Account Actions Removed */}
       </ScrollView>
 
       {/* Push notification info dialog */}
@@ -171,27 +154,7 @@ export default function SettingsScreen() {
         onDismiss={() => setPushInfoVisible(false)}
       />
 
-      {/* Delete account confirm dialog */}
-      <ConfirmDialog
-        visible={deleteConfirmVisible}
-        title="Delete Account"
-        message="This action cannot be undone. All your orders, addresses, and account details will be permanently deleted."
-        iconName="trash-outline"
-        iconVariant="danger"
-        cancelAction={{
-          label: 'Cancel',
-          onPress: () => setDeleteConfirmVisible(false),
-        }}
-        confirmAction={{
-          label: 'Delete Permanently',
-          variant: 'danger',
-          onPress: () => {
-            setDeleteConfirmVisible(false);
-            logout();
-          },
-        }}
-        onDismiss={() => setDeleteConfirmVisible(false)}
-      />
+      {/* Delete account confirm dialog removed */}
 
       {/* Link error dialog */}
       <ConfirmDialog

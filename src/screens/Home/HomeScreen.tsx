@@ -27,7 +27,7 @@ export default function HomeScreen() {
   const { theme } = useTheme();
   const styles = getStyles(theme);
   const navigation = useNavigation<NativeStackNavigationProp<HomeStackParamList>>();
-  const { products, cart, savedProducts, addToCart, toggleFavorite, user, notifications } = useApp();
+  const { products, cart, savedProducts, addToCart, toggleFavorite, user } = useApp();
 
   // ── States ────────────────────────────────────
   const [isLoadingProducts, setIsLoadingProducts] = useState(true);
@@ -42,7 +42,6 @@ export default function HomeScreen() {
 
   // ── Helper counts ─────────────────────────────
   const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const unreadNotificationCount = notifications.filter((n) => n.isUnread).length;
 
   // ── Navigation helpers ────────────────────────
   const handleProductPress = (id: string) => {
@@ -60,13 +59,6 @@ export default function HomeScreen() {
         </Typography>
 
         <View style={styles.headerRight}>
-          {/* Notification Button */}
-          <IconButton
-            icon={<Ionicons name="notifications-outline" size={20} color={theme.colors.textPrimary} />}
-            onPress={() => navigation.getParent()?.navigate('AlertsTab')}
-            badgeCount={unreadNotificationCount}
-          />
-
           {/* Cart Button */}
           <IconButton
             icon={<Ionicons name="cart-outline" size={20} color={theme.colors.textPrimary} />}

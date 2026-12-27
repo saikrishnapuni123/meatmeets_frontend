@@ -3,7 +3,7 @@ import { View, StyleSheet, TouchableOpacity, Image, StyleProp, ViewStyle } from 
 import { Ionicons } from '@expo/vector-icons';
 import { Typography } from '../Typography';
 import { useTheme } from '../../themes/ThemeContext';
-import { palette } from '../../tokens/colors';
+import { palette, avatarColors } from '../../tokens/colors';
 import { borderRadius } from '../../tokens/shape';
 import { fontFamily } from '../../tokens/typography';
 
@@ -25,6 +25,13 @@ export const Avatar: React.FC<AvatarProps> = ({
   style,
 }) => {
   const { theme } = useTheme();
+
+  // Resolve deterministic colors based on user's name to match Oracle Redwood
+  const colorIndex = Math.abs(
+    name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0)
+  ) % avatarColors.length;
+  const avatarColor = avatarColors[colorIndex];
+
   const initials = name
     .split(' ')
     .map((part) => part[0])
@@ -36,11 +43,49 @@ export const Avatar: React.FC<AvatarProps> = ({
     width: size,
     height: size,
     borderRadius: size / 2,
-    backgroundColor: theme.colors.primaryLight,
+    backgroundColor: avatarColor.bg,
+    overflow: 'hidden' as const, // ensure shapes don't leak out of circle
+  };
+
+  // Layered Vector Geometry Background Shapes
+  const shape1Style = {
+    position: 'absolute' as const,
+    width: size * 0.75,
+    height: size * 0.75,
+    borderRadius: (size * 0.75) / 2,
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    top: -size * 0.15,
+    left: -size * 0.15,
+  };
+
+  const shape2Style = {
+    position: 'absolute' as const,
+    width: size * 0.55,
+    height: size * 0.55,
+    borderRadius: (size * 0.55) / 2,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    bottom: -size * 0.15,
+    right: -size * 0.15,
+  };
+
+  const shape3Style = {
+    position: 'absolute' as const,
+    width: size * 0.85,
+    height: size * 0.85,
+    borderRadius: (size * 0.85) / 2,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.06)',
+    top: size * 0.075,
+    left: size * 0.075,
   };
 
   return (
     <View style={[styles.container, containerStyle, style]}>
+      {/* Background Layered Vector Geometry */}
+      <View style={shape1Style} />
+      <View style={shape2Style} />
+      <View style={shape3Style} />
+
       {source ? (
         <Image
           source={{ uri: source }}
@@ -49,8 +94,7 @@ export const Avatar: React.FC<AvatarProps> = ({
       ) : (
         <Typography
           variant="h3"
-          color="primary"
-          style={{ fontSize: size * 0.38, fontFamily: fontFamily.bold }}
+          style={{ fontSize: size * 0.38, fontFamily: fontFamily.bold, color: avatarColor.text }}
         >
           {initials}
         </Typography>
