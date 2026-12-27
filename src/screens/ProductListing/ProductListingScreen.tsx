@@ -36,7 +36,6 @@ const SORT_OPTIONS = [
   { label: 'Default', value: 'default' },
   { label: 'Price: Low to High', value: 'price_asc' },
   { label: 'Price: High to Low', value: 'price_desc' },
-  { label: 'Top Rated', value: 'rating' },
 ];
 
 export default function ProductListingScreen() {
@@ -92,8 +91,6 @@ export default function ProductListingScreen() {
         return copy.sort((a, b) => a.price - b.price);
       case 'price_desc':
         return copy.sort((a, b) => b.price - a.price);
-      case 'rating':
-        return copy.sort((a, b) => b.rating - a.rating);
       default:
         return copy;
     }

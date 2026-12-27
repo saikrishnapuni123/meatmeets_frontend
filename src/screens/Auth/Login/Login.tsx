@@ -5,7 +5,6 @@
 import React, { useState } from 'react';
 import {
   View,
-  TouchableOpacity,
   SafeAreaView,
   KeyboardAvoidingView,
   Platform,
@@ -15,10 +14,8 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Ionicons } from '@expo/vector-icons';
 
 import { palette } from '../../../design-system/tokens/colors';
-import { fontFamily } from '../../../design-system/tokens/typography';
 import { Typography, Input, Button } from '../../../design-system/components';
 import { AuthStackParamList } from '../../../navigation/types';
 import { useApp } from '../../../context/AppContext';
@@ -28,10 +25,9 @@ type LoginNavProp = NativeStackNavigationProp<AuthStackParamList, 'Login'>;
 
 export default function LoginScreen() {
   const navigation = useNavigation<LoginNavProp>();
-  const { login, sendOtp } = useApp();
+  const { sendOtp } = useApp();
   const [phone, setPhone] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState('');
 
   const handleSendOtp = async () => {
@@ -56,21 +52,8 @@ export default function LoginScreen() {
     }
   };
 
-  const handleGoogleLogin = () => {
-    setGoogleLoading(true);
-    setTimeout(() => {
-      setGoogleLoading(false);
-      // login() sets user.loggedIn = true; RootNavigator switches to MainTabs automatically.
-      login('google@meatmeets.in');
-    }, 1500);
-  };
-
   const handleSignupRedirect = () => {
     navigation.navigate('Signup');
-  };
-
-  const handleForgotRedirect = () => {
-    navigation.navigate('ForgotPassword');
   };
 
   return (
@@ -133,39 +116,10 @@ export default function LoginScreen() {
               title="Send OTP"
               onPress={handleSendOtp}
               loading={isLoading}
-              disabled={isLoading || googleLoading}
+              disabled={isLoading}
               style={styles.primaryButton}
             />
-
-            <TouchableOpacity onPress={handleForgotRedirect} style={styles.forgotLink}>
-              <Typography variant="bodySmall" color="textSecondary" align="center">
-                Need admin password recovery?{' '}
-                <Text style={{ color: palette.brand500, fontFamily: fontFamily.bold }}>
-                  Click here
-                </Text>
-              </Typography>
-            </TouchableOpacity>
           </View>
-
-          <View style={styles.dividerContainer}>
-            <View style={styles.horizontalLine} />
-            <Typography variant="caption" color="textDisabled" style={styles.dividerText}>
-              OR
-            </Typography>
-            <View style={styles.horizontalLine} />
-          </View>
-
-          <Button
-            title="Continue with Google"
-            variant="outline"
-            onPress={handleGoogleLogin}
-            loading={googleLoading}
-            disabled={isLoading || googleLoading}
-            style={styles.googleButton}
-            leftIcon={
-              <Ionicons name="logo-google" size={20} color={palette.neutral700} style={styles.googleIcon} />
-            }
-          />
 
           <View style={styles.footer}>
             <Typography variant="body" color="textSecondary" align="center">

@@ -9,7 +9,6 @@ import { borderRadius, borderWidth } from '../../tokens/shape';
 export type OrderStatus =
   | 'pending'
   | 'confirmed'
-  | 'processing'
   | 'packed'
   | 'out_for_delivery'
   | 'delivered'
@@ -30,7 +29,6 @@ export interface OrderStatusStepperProps {
 const STEPS: { status: OrderStatus; label: string; desc: string }[] = [
   { status: 'pending', label: 'Order Placed', desc: 'Waiting for merchant acceptance' },
   { status: 'confirmed', label: 'Accepted', desc: 'Butcher has accepted the order' },
-  { status: 'processing', label: 'Processing', desc: 'Preparing fresh cuts for packaging' },
   { status: 'packed', label: 'Packed', desc: 'Insulated packaging with dry ice' },
   { status: 'out_for_delivery', label: 'Out for Delivery', desc: 'Rider is on the way' },
   { status: 'delivered', label: 'Delivered', desc: 'Arrived at your doorstep' },

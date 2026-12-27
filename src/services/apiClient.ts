@@ -5,20 +5,10 @@ const ACCESS_TOKEN_KEY = 'mm_access_token';
 const REFRESH_TOKEN_KEY = 'mm_refresh_token';
 
 let onSessionExpiredCallback: (() => void) | null = null;
-let isRefreshing = false;
-let refreshSubscribers: ((token: string) => void)[] = [];
+let refreshing: Promise<void> | null = null;
 
 export const setSessionExpiredCallback = (callback: () => void) => {
   onSessionExpiredCallback = callback;
-};
-
-const subscribeTokenRefresh = (cb: (token: string) => void) => {
-  refreshSubscribers.push(cb);
-};
-
-const onRefreshed = (token: string) => {
-  refreshSubscribers.forEach((cb) => cb(token));
-  refreshSubscribers = [];
 };
 
 export const getAccessToken = async () => {
@@ -39,85 +29,56 @@ export const clearTokens = async () => {
   await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
 };
 
-// Helper to make API requests with automatic retry and refresh
+/** Gets a new access token. Requests that need one at the same time share one refresh. */
+const refreshSession = () => {
+  refreshing ??= (async () => {
+    const refreshToken = await getRefreshToken();
+    const res =
+      refreshToken &&
+      (await fetch(`${API_BASE_URL}/auth/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken }),
+      }));
+    // Only a refused token signs the customer out. A server or network fault does not.
+    if (!res || res.status === 401) {
+      handleSessionExpired();
+      throw new Error('Please sign in again');
+    }
+    if (!res.ok) throw new Error('Could not reach MeatMeets. Please try again.');
+    const { data } = await res.json();
+    await saveTokens(data.accessToken, data.refreshToken);
+  })().finally(() => {
+    refreshing = null;
+  });
+  return refreshing;
+};
+
 async function request(
   endpoint: string,
-  options: RequestInit = {}
+  options: RequestInit = {},
+  isRetry = false
 ): Promise<any> {
-  const url = `${API_BASE_URL}${endpoint}`;
   const accessToken = await getAccessToken();
-
   const headers = new Headers(options.headers || {});
   headers.set('Content-Type', 'application/json');
   if (accessToken) {
     headers.set('Authorization', `Bearer ${accessToken}`);
   }
 
-  const config = {
-    ...options,
-    headers,
-  };
-
   try {
-    const response = await fetch(url, config);
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, { ...options, headers });
 
-    // Handle 401 Unauthorized (Expired Access Token)
-    if (response.status === 401) {
-      const refreshToken = await getRefreshToken();
-
-      if (!refreshToken) {
-        handleSessionExpired();
-        throw new Error('Session expired');
-      }
-
-      // If we are already refreshing, queue this request
-      if (isRefreshing) {
-        return new Promise((resolve) => {
-          subscribeTokenRefresh(async (newToken: string) => {
-            headers.set('Authorization', `Bearer ${newToken}`);
-            resolve(await request(endpoint, options));
-          });
-        });
-      }
-
-      isRefreshing = true;
-
-      try {
-        const refreshRes = await fetch(`${API_BASE_URL}/auth/refresh`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ refreshToken }),
-        });
-
-        if (!refreshRes.ok) {
-          throw new Error('Refresh token invalid');
-        }
-
-        const refreshData = await refreshRes.json();
-        if (refreshData.success && refreshData.data) {
-          const { accessToken: newAccess, refreshToken: newRefresh } = refreshData.data;
-          await saveTokens(newAccess, newRefresh);
-          isRefreshing = false;
-          onRefreshed(newAccess);
-
-          // Retry the original request
-          headers.set('Authorization', `Bearer ${newAccess}`);
-          return await request(endpoint, options);
-        } else {
-          throw new Error('Token refresh response failed');
-        }
-      } catch (err) {
-        isRefreshing = false;
-        handleSessionExpired();
-        throw new Error('Session expired');
-      }
+    if (response.status === 401 && !isRetry) {
+      await refreshSession();
+      return await request(endpoint, options, true);
     }
 
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data.error?.message || data.message || 'Something went wrong');
+    // A host's own error page is not JSON.
+    const data = await response.json().catch(() => null);
+    if (!response.ok || !data) {
+      throw new Error(data?.error?.message || 'Could not reach MeatMeets. Please try again.');
     }
-
     return data;
   } catch (error) {
     console.error(`API Error on ${endpoint}:`, error);

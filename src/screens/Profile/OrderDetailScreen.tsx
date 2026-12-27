@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   View,
   ScrollView,
@@ -7,12 +7,11 @@ import {
   Image,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
+import { useFocusEffect, useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ProfileStackParamList } from '../../navigation/types';
 import { useTheme } from '../../design-system/themes/ThemeContext';
 import { useApp } from '../../context/AppContext';
-import { PRODUCT_IMAGES } from '../../context/ProductImageMapping';
 import {
   OrderStatusStepper,
   Typography,
@@ -32,10 +31,18 @@ export default function OrderDetailScreen() {
   const { theme } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<ProfileStackParamList>>();
   const route = useRoute<OrderDetailRouteProp>();
-  const { orders, cancelOrder, reorder } = useApp();
+  const { orders, refreshOrders, reorder } = useApp();
 
-  const [cancelDialogVisible, setCancelDialogVisible] = useState(false);
-  const [cancelSuccessVisible, setCancelSuccessVisible] = useState(false);
+  // Keep the status current while the customer watches it.
+  useFocusEffect(
+    useCallback(() => {
+      refreshOrders();
+      const timer = setInterval(refreshOrders, 30000);
+      return () => clearInterval(timer);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+  );
+
   const [reorderSuccessVisible, setReorderSuccessVisible] = useState(false);
 
   const { orderId } = route.params;
@@ -53,16 +60,10 @@ export default function OrderDetailScreen() {
     );
   }
 
-  const isCancelable = ['pending', 'confirmed'].includes(order.status);
-  const isReorderable = ['delivered', 'cancelled'].includes(order.status);
+  const isReorderable = order.status === 'delivered';
 
-  const handleCancelOrder = () => {
-    setCancelDialogVisible(true);
-  };
-
-  const handleReorder = () => {
-    reorder(orderId);
-    setReorderSuccessVisible(true);
+  const handleReorder = async () => {
+    if (await reorder(orderId)) setReorderSuccessVisible(true);
   };
 
   const getStatusColor = (status: string) => {
@@ -98,14 +99,7 @@ export default function OrderDetailScreen() {
                 Placed on {order.date}
               </Typography>
             </View>
-            <Badge label={order.status.toUpperCase()} variant={getStatusColor(order.status)} />
-          </View>
-          <Divider style={{ marginVertical: inset.md }} />
-          <View style={styles.deliveryEstRow}>
-            <Ionicons name="time-outline" size={20} color={theme.colors.primary} />
-            <Typography variant="bodySmall" style={{ marginLeft: gap.sm, fontWeight: '600' }}>
-              Estimated Delivery: {order.estimatedDelivery}
-            </Typography>
+            <Badge label={order.status.replace(/_/g, ' ').toUpperCase()} variant={getStatusColor(order.status)} />
           </View>
         </Card>
 
@@ -128,11 +122,6 @@ export default function OrderDetailScreen() {
             Delivery Address
           </Typography>
           <View style={styles.addressContainer}>
-            <Badge
-              label={order.address.label}
-              variant="primary"
-              style={{ marginBottom: inset.sm }}
-            />
             <Typography variant="body" style={{ fontWeight: '600' }}>
               {order.address.recipientName}
             </Typography>
@@ -158,16 +147,16 @@ export default function OrderDetailScreen() {
             {order.items.map((item, index) => {
               const isLast = index === order.items.length - 1;
               return (
-                <View key={item.product.id}>
+                <View key={item.sku}>
                   <View style={styles.itemRow}>
-                    {PRODUCT_IMAGES[item.product.id] ? (
+                    {item.product.imageUri ? (
                       <Image
-                        source={PRODUCT_IMAGES[item.product.id]}
+                        source={{ uri: item.product.imageUri }}
                         style={styles.itemImage}
                       />
                     ) : (
                       <Typography style={styles.itemEmoji}>
-                        {item.product.icon}
+                        🥩
                       </Typography>
                     )}
                     <View style={styles.itemMeta}>
@@ -237,67 +226,17 @@ export default function OrderDetailScreen() {
       </ScrollView>
 
       {/* Fixed bottom action bar */}
-      {(isCancelable || isReorderable) && (
+      {isReorderable && (
         <View style={[styles.bottomBar, { backgroundColor: theme.colors.background, borderTopColor: theme.colors.border }]}>
-          {isCancelable && (
-            <Button
-              title="Cancel Order"
-              variant="danger"
-              onPress={handleCancelOrder}
-            />
-          )}
-          {isReorderable && (
-            <Button
-              title="Reorder All Items"
-              onPress={handleReorder}
-            />
-          )}
+          <Button title="Reorder All Items" onPress={handleReorder} />
         </View>
       )}
-
-      {/* Cancel order confirm dialog */}
-      <ConfirmDialog
-        visible={cancelDialogVisible}
-        title="Cancel Order"
-        message="Are you sure you want to cancel this order? This cannot be undone."
-        iconName="close-circle-outline"
-        iconVariant="danger"
-        cancelAction={{
-          label: 'No, Keep It',
-          onPress: () => setCancelDialogVisible(false),
-        }}
-        confirmAction={{
-          label: 'Yes, Cancel',
-          variant: 'danger',
-          onPress: () => {
-            setCancelDialogVisible(false);
-            cancelOrder(orderId, 'Changed my mind');
-            setCancelSuccessVisible(true);
-          },
-        }}
-        onDismiss={() => setCancelDialogVisible(false)}
-      />
-
-      {/* Cancel success dialog */}
-      <ConfirmDialog
-        visible={cancelSuccessVisible}
-        title="Order Cancelled"
-        message="Your order has been successfully cancelled."
-        iconName="checkmark-circle-outline"
-        iconVariant="success"
-        confirmAction={{
-          label: 'OK',
-          variant: 'primary',
-          onPress: () => setCancelSuccessVisible(false),
-        }}
-        onDismiss={() => setCancelSuccessVisible(false)}
-      />
 
       {/* Reorder success dialog */}
       <ConfirmDialog
         visible={reorderSuccessVisible}
         title="Added to Cart"
-        message="Items from this order have been added to your cart!"
+        message="Your cart now has the items from this order."
         iconName="cart-outline"
         iconVariant="success"
         cancelAction={{
@@ -309,7 +248,7 @@ export default function OrderDetailScreen() {
           variant: 'primary',
           onPress: () => {
             setReorderSuccessVisible(false);
-            navigation.navigate('Profile');
+            navigation.getParent()?.navigate('CartTab');
           },
         }}
         onDismiss={() => setReorderSuccessVisible(false)}

@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   View,
   ScrollView,
   ActivityIndicator,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -31,45 +31,35 @@ export default function CartScreen() {
   const { theme } = useTheme();
   const styles = getStyles(theme);
   const navigation = useNavigation<NavigationProp>();
-  const { cart, updateCartQuantity, removeFromCart } = useApp();
+  const { cart, bill, refreshCart, updateCartQuantity, removeFromCart, applyCoupon, removeCoupon } =
+    useApp();
 
   // ── States ────────────────────────────────────
   const [isLoading, setIsLoading] = useState(true);
   const [isUpdating, setIsUpdating] = useState(false);
   const [couponCode, setCouponCode] = useState('');
-  const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
-  const [couponDiscount, setCouponDiscount] = useState(0);
   const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
   const [couponError, setCouponError] = useState('');
 
-  // ── Simulated GET /cart on mount ──────────────
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 800);
-    return () => clearTimeout(timer);
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      refreshCart().finally(() => setIsLoading(false));
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+  );
 
   // ── Handlers ──────────────────────────────────
-  const handleQuantityChange = (productId: string, newQty: number) => {
+  const whileUpdating = async (change: Promise<unknown>) => {
     setIsUpdating(true);
-    // Simulate PATCH /cart/items/:sku API call
-    setTimeout(() => {
-      updateCartQuantity(productId, newQty);
-      setIsUpdating(false);
-    }, 250);
+    await change;
+    setIsUpdating(false);
   };
+  const handleQuantityChange = (sku: string, quantity: number) =>
+    whileUpdating(updateCartQuantity(sku, quantity));
+  const handleRemove = (sku: string) => whileUpdating(removeFromCart(sku));
+  const handleRemoveCoupon = () => whileUpdating(removeCoupon());
 
-  const handleRemove = (productId: string) => {
-    setIsUpdating(true);
-    // Simulate DELETE /cart/items/:sku API call
-    setTimeout(() => {
-      removeFromCart(productId);
-      setIsUpdating(false);
-    }, 250);
-  };
-
-  const handleApplyCoupon = () => {
+  const handleApplyCoupon = async () => {
     const code = couponCode.trim().toUpperCase();
     if (!code) {
       setCouponError('Please enter a coupon code.');
@@ -78,51 +68,20 @@ export default function CartScreen() {
 
     setIsApplyingCoupon(true);
     setCouponError('');
-
-    // Simulate POST /cart/apply-coupon API call
-    setTimeout(() => {
-      if (code === 'MEAT50') {
-        setAppliedCoupon('MEAT50');
-        setCouponDiscount(50);
-        setCouponCode('');
-      } else if (code === 'MEAT100') {
-        setAppliedCoupon('MEAT100');
-        setCouponDiscount(100);
-        setCouponCode('');
-      } else {
-        setCouponError('Invalid coupon code. Try MEAT50.');
-      }
+    try {
+      await applyCoupon(code);
+      setCouponCode('');
+    } catch (e: any) {
+      setCouponError(e.message);
+    } finally {
       setIsApplyingCoupon(false);
-    }, 600);
+    }
   };
 
-  const handleRemoveCoupon = () => {
-    setIsUpdating(true);
-    // Simulate DELETE /cart/remove-coupon API call
-    setTimeout(() => {
-      setAppliedCoupon(null);
-      setCouponDiscount(0);
-      setIsUpdating(false);
-    }, 300);
-  };
-
-  // ── Calculations ──────────────────────────────
   const totalItemCount = cart.reduce((acc, item) => acc + item.quantity, 0);
-  
-  // Convert price to INR using factor of 10
-  const subtotal = cart.reduce((acc, item) => acc + item.product.price * 10 * item.quantity, 0);
-  const deliveryFee = subtotal > 1000 || subtotal === 0 ? 0 : 40;
-  const total = Math.max(0, subtotal + deliveryFee - couponDiscount);
 
   // ── Navigation ────────────────────────────────
-  const handleProceedToCheckout = () => {
-    // Navigate to Checkout stack screen
-    navigation.navigate('Checkout', {
-      // Pass coupon details so checkout can render them
-      // We can cast because we will type/read them inside Checkout
-      ...({ appliedCoupon, couponDiscount } as any)
-    });
-  };
+  const handleProceedToCheckout = () => navigation.navigate('Checkout');
 
   if (isLoading) {
     return (
@@ -194,7 +153,7 @@ export default function CartScreen() {
         <View style={styles.itemsList}>
           {cart.map((item) => (
             <CartItem
-              key={item.product.id}
+              key={item.sku}
               item={item}
               onQuantityChange={handleQuantityChange}
               onRemove={handleRemove}
@@ -207,12 +166,14 @@ export default function CartScreen() {
           <Typography variant="body" color="textSecondary" style={styles.couponTitle}>
             Have a coupon?
           </Typography>
-          {appliedCoupon ? (
+          {bill.couponCode ? (
             <Card style={styles.appliedCouponCard}>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Ionicons name="pricetag" size={16} color={theme.colors.success} style={{ marginRight: 8 }} />
-                <Typography color="success" style={styles.appliedCouponText}>
-                  {appliedCoupon} applied (₹{couponDiscount} saved)
+              <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
+                <Ionicons name="pricetag" size={16} color={bill.couponError ? theme.colors.error : theme.colors.success} style={{ marginRight: 8 }} />
+                <Typography color={bill.couponError ? 'error' : 'success'} style={[styles.appliedCouponText, { flexShrink: 1 }]}>
+                  {bill.couponError
+                    ? `${bill.couponCode}: ${bill.couponError}`
+                    : `${bill.couponCode} applied (₹${bill.discount} saved)`}
                 </Typography>
               </View>
               <Button
@@ -227,7 +188,7 @@ export default function CartScreen() {
             <View>
               <View style={styles.couponRow}>
                 <Input
-                  placeholder="Enter code (e.g. MEAT50)"
+                  placeholder="Enter code"
                   value={couponCode}
                   onChangeText={(val) => {
                     setCouponCode(val);
@@ -255,11 +216,11 @@ export default function CartScreen() {
         {/* Bill Summary */}
         <View style={styles.priceSummaryContainer}>
           <PriceSummaryCard
-            subtotal={subtotal}
-            deliveryFee={deliveryFee}
-            couponDiscount={couponDiscount}
-            totalAmount={total}
-            couponCode={appliedCoupon || undefined}
+            subtotal={bill.subtotal}
+            deliveryFee={bill.deliveryFee}
+            couponDiscount={bill.discount}
+            totalAmount={bill.total}
+            couponCode={bill.couponCode}
           />
         </View>
       </ScrollView>
@@ -274,7 +235,7 @@ export default function CartScreen() {
         <Button
           title="Proceed to Checkout"
           onPress={handleProceedToCheckout}
-          disabled={isUpdating}
+          disabled={isUpdating || cart.some((item) => item.problem)}
           loading={isUpdating}
           style={styles.checkoutBtn}
           leftIcon={<Ionicons name="arrow-forward-outline" size={20} color={theme.colors.onPrimary} />}

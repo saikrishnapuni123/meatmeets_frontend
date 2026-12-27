@@ -19,9 +19,8 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { useTheme } from '../../design-system/themes/ThemeContext';
 import { useApp, Product } from '../../context/AppContext';
-import { PRODUCT_IMAGES } from '../../context/ProductImageMapping';
 import { apiClient } from '../../services/apiClient';
-import { API_BASE_URL } from '../../config/api';
+import { mapProduct } from '../../services/mappers';
 import {
   Typography,
   Badge,
@@ -60,66 +59,10 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
       try {
         const res = await apiClient.get(`/products/${productId}`);
         if (res.success && res.data) {
-          const p = res.data;
-          const catName = p.categoryId?.name || 'Mutton';
-          const firstVariant = p.variants && p.variants[0];
-          const weightLabel = firstVariant?.label || '500g';
-          const frontendPrice = firstVariant ? firstVariant.price / 1000 : 0;
-          const badge = p.badge || 'Fresh Cut';
-          
-          const firstImage = p.images?.[0];
-          let imageUri = undefined;
-          if (firstImage) {
-            imageUri = firstImage.startsWith('http') 
-              ? firstImage 
-              : API_BASE_URL.replace('/api', '') + firstImage;
-          }
-
-          const mappedVariants = (p.variants || []).map((v: any) => ({
-            weight: v.weightGrams,
-            label: v.label,
-            price: v.price / 1000,
-            compareAtPrice: v.compareAtPrice ? v.compareAtPrice / 1000 : undefined,
-            sku: v.sku,
-          }));
-
-          const tagsJoined = (p.tags || []).join(' ').toLowerCase();
-          const isBoneless = tagsJoined.includes('boneless') || p.name.toLowerCase().includes('boneless');
-          const isLiver = tagsJoined.includes('liver') || p.name.toLowerCase().includes('liver');
-          const isKidney = tagsJoined.includes('kidney') || p.name.toLowerCase().includes('kidney');
-          
-          let icon = '🍖';
-          if (isBoneless || isLiver || isKidney) {
-            icon = '🥩';
-          }
-
-          const mappedProduct: Product = {
-            id: p._id,
-            name: p.name,
-            category: catName,
-            weight: weightLabel,
-            price: frontendPrice,
-            rating: 4.8,
-            badge: badge,
-            icon: icon,
-            description: p.description || '',
-            images: (p.images || []).map((img: string) => 
-              img.startsWith('http') ? img : API_BASE_URL.replace('/api', '') + img
-            ),
-            imageUri: imageUri,
-            weightVariants: mappedVariants,
-            nutritionalInfo: p.nutritionalInfo ? {
-              calories: p.nutritionalInfo.calories,
-              protein: p.nutritionalInfo.protein,
-              fat: p.nutritionalInfo.fat,
-              carbohydrates: p.nutritionalInfo.carbohydrates,
-              per100g: true,
-            } : undefined,
-          };
-
-          setProduct(mappedProduct);
-          if (mappedVariants[0]) {
-            setSelectedWeight(mappedVariants[0].label);
+          const loaded = mapProduct(res.data);
+          setProduct(loaded);
+          if (loaded.weightVariants[0]) {
+            setSelectedWeight(loaded.weightVariants[0].label);
           }
         }
       } catch (err) {
@@ -161,10 +104,10 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
   // ── Variant calculations ──────────────────────
   const selectedVariant = product.weightVariants?.find((v) => v.label === selectedWeight) || product.weightVariants?.[0];
   const currentPrice = selectedVariant ? selectedVariant.price : product.price;
-  const originalPrice = selectedVariant?.compareAtPrice || (currentPrice * 1.12);
+  const originalPrice = selectedVariant?.compareAtPrice;
 
   const isFavorited = savedProducts.includes(product.id);
-  const cartItem = cart.find((item) => item.product.id === product.id);
+  const cartItem = cart.find((item) => item.sku === selectedVariant?.sku);
   const cartQty = cartItem ? cartItem.quantity : 0;
 
   // Get similar products (exclude current)
@@ -179,9 +122,9 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
     alert(`MeatMeets: Checkout this premium ${product.name}!`);
   };
 
-  const handleAddToCart = () => {
-    addToCart(product, 1);
-    alert(`${product.name} (${selectedWeight}) added to your cart!`);
+  const handleAddToCart = async () => {
+    if (await addToCart(product, 1, selectedVariant?.sku))
+      alert(`${product.name} (${selectedWeight}) added to your cart!`);
   };
 
   // ── Skeleton Loader component ────────────────
@@ -243,8 +186,6 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
               <View style={styles.gallerySlide}>
                 {item ? (
                   <Image source={{ uri: item }} style={styles.galleryImage} resizeMode="cover" />
-                ) : PRODUCT_IMAGES[product.id] ? (
-                  <Image source={PRODUCT_IMAGES[product.id]} style={styles.galleryImage} resizeMode="cover" />
                 ) : (
                   <View style={[styles.galleryImage, { alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.surfaceAlt }]}>
                     <Typography style={{ fontSize: 72 }}>🍖</Typography>
@@ -304,11 +245,13 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
           {/* Price display */}
           <View style={styles.priceRow}>
             <Typography variant="price" color="textPrimary" style={styles.currentPrice}>
-              ₹{Math.round(currentPrice * 10)}
+              ₹{Math.round(currentPrice)}
             </Typography>
-            <Typography variant="bodySmall" color="textDisabled" style={styles.originalPrice}>
-              ₹{Math.round(originalPrice * 10)}
-            </Typography>
+            {originalPrice ? (
+              <Typography variant="bodySmall" color="textDisabled" style={styles.originalPrice}>
+                ₹{Math.round(originalPrice)}
+              </Typography>
+            ) : null}
           </View>
 
           <View style={[styles.divider, { backgroundColor: theme.colors.border }]} />
@@ -393,8 +336,6 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
               >
                 {item.imageUri ? (
                   <Image source={{ uri: item.imageUri }} style={styles.similarImage} resizeMode="cover" />
-                ) : PRODUCT_IMAGES[item.id] ? (
-                  <Image source={PRODUCT_IMAGES[item.id]} style={styles.similarImage} resizeMode="cover" />
                 ) : (
                   <View style={[styles.similarImage, { backgroundColor: theme.colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' }]}>
                     <Typography style={{ fontSize: 24 }}>🍖</Typography>
@@ -405,7 +346,7 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
                 </Typography>
                 <View style={styles.similarPriceRow}>
                   <Typography variant="caption" color="textPrimary" style={styles.similarPrice}>
-                    ₹{Math.round(item.price * 10)}
+                    ₹{Math.round(item.price)}
                   </Typography>
                   <TouchableOpacity
                     onPress={() => addToCart(item, 1)}
@@ -435,7 +376,7 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
             Total Price
           </Typography>
           <Typography variant="h2" color="textPrimary" style={styles.footerPriceVal}>
-            ₹{Math.round(currentPrice * 10)}
+            ₹{Math.round(currentPrice)}
           </Typography>
         </View>
 
@@ -443,8 +384,8 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
           {cartQty > 0 ? (
             <QuantitySelector
               quantity={cartQty}
-              onIncrement={() => updateCartQuantity(product.id, cartQty + 1)}
-              onDecrement={() => updateCartQuantity(product.id, cartQty - 1)}
+              onIncrement={() => updateCartQuantity(cartItem!.sku, cartQty + 1)}
+              onDecrement={() => updateCartQuantity(cartItem!.sku, cartQty - 1)}
             />
           ) : (
             <Button

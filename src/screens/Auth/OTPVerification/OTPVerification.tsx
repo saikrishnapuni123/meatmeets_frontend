@@ -114,10 +114,6 @@ export default function OTPVerificationScreen() {
             </Typography>
           </View>
 
-          <View style={styles.testHintBox}>
-            <Typography variant="caption" color="primary" style={styles.testHintText}>💡 Testing Hint: Enter any 6-digit OTP code to verify successfully during this DLT registration transition period.</Typography>
-          </View>
-
           {/* Using Central Reusable OTPInput component */}
           <OTPInput
             length={6}

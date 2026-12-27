@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   apiClient,
@@ -8,8 +8,7 @@ import {
   getRefreshToken,
   setSessionExpiredCallback,
 } from '../services/apiClient';
-import { API_BASE_URL } from '../config/api';
-
+import { mapCart, mapOrder, mapProduct } from '../services/mappers';
 
 export interface WeightVariant {
   weight: number;
@@ -33,9 +32,7 @@ export interface Product {
   category: string;
   weight: string;
   price: number;
-  rating: number;
   badge: string;
-  icon: string;
   description: string;
   images: string[];
   imageUri?: string;
@@ -43,9 +40,23 @@ export interface Product {
   nutritionalInfo?: NutritionalInfo;
 }
 
+/** One pack size of a product, in the cart or in an order. */
 export interface CartItem {
-  product: Product;
+  sku: string;
+  product: Pick<Product, 'id' | 'name' | 'weight' | 'price' | 'imageUri'>;
   quantity: number;
+  /** Why this can't be ordered right now, such as "Only 2 left". */
+  problem?: string;
+}
+
+/** The cart's price in rupees, always worked out by the backend. */
+export interface Bill {
+  subtotal: number;
+  deliveryFee: number;
+  discount: number;
+  total: number;
+  couponCode?: string;
+  couponError?: string;
 }
 
 export interface StatusHistoryEntry {
@@ -56,7 +67,6 @@ export interface StatusHistoryEntry {
 export type OrderStatus =
   | 'pending'
   | 'confirmed'
-  | 'processing'
   | 'packed'
   | 'out_for_delivery'
   | 'delivered'
@@ -73,17 +83,9 @@ export interface Order {
   discount: number;
   status: OrderStatus;
   statusHistory: StatusHistoryEntry[];
-  address: Address;
+  address: Omit<Address, 'id' | 'label' | 'isDefault'>;
   paymentMethod: string;
-  estimatedDelivery: string;
   cancellationReason?: string;
-}
-
-export interface PaymentMethod {
-  id: string;
-  cardholder: string;
-  cardNumber: string;
-  expiry: string;
 }
 
 export interface Address {
@@ -118,216 +120,30 @@ export interface User {
   loggedIn: boolean;
 }
 
-export const PRODUCTS: Product[] = [
-  {
-    id: '1',
-    name: 'Premium Boneless Mutton',
-    category: 'Mutton',
-    weight: '500g',
-    price: 18.99,
-    rating: 4.9,
-    badge: 'Tender Cut',
-    icon: '🥩',
-    description: 'Fresh, pasture-raised boneless mutton, hand-diced into bite-sized cubes. Incredibly lean, tender, and rich in flavor. Ideal for classic curries, stews, and succulent mutton tikka.',
-    images: [],
-    weightVariants: [{ weight: 500, label: '500g', price: 18.99, sku: 'M-500' }],
-  },
-  {
-    id: '2',
-    name: 'Tender Mutton (With Bone)',
-    category: 'Mutton',
-    weight: '1kg',
-    price: 24.99,
-    rating: 4.8,
-    badge: 'Curry Cut',
-    icon: '🍖',
-    description: 'A premium mix of shoulder and leg cuts with bone. The bone marrow adds deep, rich flavor and gelatinous thickness to stews, slow-cooked curries, and biryanis.',
-    images: [],
-    weightVariants: [{ weight: 1000, label: '1kg', price: 24.99, sku: 'M-1000' }],
-  },
-  {
-    id: '3',
-    name: 'Fresh Mutton Liver (Kaleji)',
-    category: 'Offal',
-    weight: '250g',
-    price: 8.50,
-    rating: 4.7,
-    badge: 'Iron Rich',
-    icon: '🥩',
-    description: 'Fresh, nutrient-dense mutton liver. High in iron, protein, and essential vitamins. Soft and velvety texture when prepared right. Best enjoyed pan-seared with sautéed onions, green chilies, and traditional spices.',
-    images: [],
-    weightVariants: [{ weight: 250, label: '250g', price: 8.50, sku: 'M-250' }],
-  },
-  {
-    id: '4',
-    name: 'Fresh Mutton Kidney (Gurda)',
-    category: 'Offal',
-    weight: '250g',
-    price: 9.00,
-    rating: 4.6,
-    badge: 'Premium Quality',
-    icon: '🥩',
-    description: 'Tender and fresh mutton kidneys, carefully cleaned and prepared. A delicacy known for its unique texture and robust, earthy flavor. Perfect for sautéing or slow-cooking in spiced gravies.',
-    images: [],
-    weightVariants: [{ weight: 250, label: '250g', price: 9.00, sku: 'MK-250' }],
-  },
-];
-
-const MOCK_ADDRESS_1: Address = {
-  id: '1',
-  label: 'Home',
-  recipientName: 'Gourmet Chef',
-  phone: '+91 98765 43210',
-  addressLine1: '12-3 MG Road, Banjara Hills',
-  addressLine2: 'Near Central Mall',
-  pincode: '500034',
-  city: 'Hyderabad',
-  state: 'Telangana',
-  isDefault: true,
-};
-
-const MOCK_ADDRESS_2: Address = {
-  id: '2',
-  label: 'Work',
-  recipientName: 'Gourmet Chef',
-  phone: '+91 98765 43210',
-  addressLine1: 'HITEC City, Madhapur',
-  pincode: '500081',
-  city: 'Hyderabad',
-  state: 'Telangana',
-  isDefault: false,
-};
-
-const MOCK_ORDERS: Order[] = [
-  {
-    id: 'MM-2026-00123',
-    orderNumber: 'MM-2026-00123',
-    date: '2026-06-18',
-    items: [{ product: PRODUCTS[0], quantity: 1 }, { product: PRODUCTS[3], quantity: 2 }],
-    subtotal: 36.99,
-    deliveryFee: 49,
-    discount: 0,
-    total: 85.99,
-    status: 'out_for_delivery',
-    statusHistory: [
-      { status: 'pending', timestamp: '18 Jun, 10:00 AM' },
-      { status: 'confirmed', timestamp: '18 Jun, 10:05 AM' },
-      { status: 'processing', timestamp: '18 Jun, 10:30 AM' },
-      { status: 'packed', timestamp: '18 Jun, 11:00 AM' },
-      { status: 'out_for_delivery', timestamp: '18 Jun, 11:45 AM' },
-    ],
-    address: MOCK_ADDRESS_1,
-    paymentMethod: 'UPI — chef@paytm',
-    estimatedDelivery: 'Today, 12:30 PM',
-  },
-  {
-    id: 'MM-2026-00098',
-    orderNumber: 'MM-2026-00098',
-    date: '2026-06-10',
-    items: [{ product: PRODUCTS[3], quantity: 2 }],
-    subtotal: 18.00,
-    deliveryFee: 49,
-    discount: 10,
-    total: 57.00,
-    status: 'delivered',
-    statusHistory: [
-      { status: 'pending', timestamp: '10 Jun, 9:00 AM' },
-      { status: 'confirmed', timestamp: '10 Jun, 9:05 AM' },
-      { status: 'processing', timestamp: '10 Jun, 9:20 AM' },
-      { status: 'packed', timestamp: '10 Jun, 9:50 AM' },
-      { status: 'out_for_delivery', timestamp: '10 Jun, 10:30 AM' },
-      { status: 'delivered', timestamp: '10 Jun, 11:15 AM' },
-    ],
-    address: MOCK_ADDRESS_1,
-    paymentMethod: '•••• •••• •••• 4321',
-    estimatedDelivery: '10 Jun, 11:15 AM',
-  },
-  {
-    id: 'MM-2026-00067',
-    orderNumber: 'MM-2026-00067',
-    date: '2026-05-25',
-    items: [{ product: PRODUCTS[1], quantity: 1 }],
-    subtotal: 24.99,
-    deliveryFee: 49,
-    discount: 0,
-    total: 73.99,
-    status: 'cancelled',
-    statusHistory: [
-      { status: 'pending', timestamp: '25 May, 3:00 PM' },
-      { status: 'cancelled', timestamp: '25 May, 3:05 PM' },
-    ],
-    address: MOCK_ADDRESS_2,
-    paymentMethod: 'UPI — chef@paytm',
-    estimatedDelivery: '25 May',
-    cancellationReason: 'Changed my mind',
-  },
-];
-
-const MOCK_NOTIFICATIONS: Notification[] = [
-  {
-    id: 'n1',
-    type: 'order_update',
-    title: 'Order Out for Delivery 🛵',
-    message: 'Your order #MM-2026-00123 is on its way! ETA: 12:30 PM',
-    timestamp: 'Just now',
-    isUnread: true,
-    dateGroup: 'Today',
-  },
-  {
-    id: 'n2',
-    type: 'promo',
-    title: 'Weekend Special: 20% Off Mutton!',
-    message: 'Use code MUTTON20 at checkout. Valid till Sunday midnight.',
-    timestamp: '2 hours ago',
-    isUnread: true,
-    dateGroup: 'Today',
-  },
-  {
-    id: 'n3',
-    type: 'delivery',
-    title: 'Order Delivered ✅',
-    message: 'Your order #MM-2026-00098 has been delivered. Enjoy your meal!',
-    timestamp: 'Yesterday 11:15 AM',
-    isUnread: false,
-    dateGroup: 'Yesterday',
-  },
-  {
-    id: 'n4',
-    type: 'system',
-    title: 'Profile Updated',
-    message: 'Your profile information was successfully updated.',
-    timestamp: 'Yesterday 9:00 AM',
-    isUnread: false,
-    dateGroup: 'Yesterday',
-  },
-  {
-    id: 'n5',
-    type: 'promo',
-    title: 'New: Premium Boneless Mutton 🥩',
-    message: 'Fresh, pasture-raised boneless mutton is now available. Try it today!',
-    timestamp: '25 May',
-    isUnread: false,
-    dateGroup: 'Earlier',
-  },
-];
+const EMPTY_BILL: Bill = { subtotal: 0, deliveryFee: 0, discount: 0, total: 0 };
 
 interface AppContextType {
   products: Product[];
+  productsLoading: boolean;
+  refreshProducts: () => Promise<void>;
   cart: CartItem[];
+  bill: Bill;
   savedProducts: string[];
   orders: Order[];
-  paymentMethods: PaymentMethod[];
   addresses: Address[];
   notifications: Notification[];
   user: User;
-  addToCart: (product: Product, quantity?: number) => void;
-  removeFromCart: (productId: string) => void;
-  updateCartQuantity: (productId: string, quantity: number) => void;
-  clearCart: () => void;
+  /** Adds the first pack size unless `sku` names another. The cart calls resolve to false after telling the customer what failed. */
+  addToCart: (product: Product, quantity?: number, sku?: string) => Promise<boolean>;
+  removeFromCart: (sku: string) => Promise<boolean>;
+  updateCartQuantity: (sku: string, quantity: number) => Promise<boolean>;
+  refreshCart: () => Promise<void>;
+  applyCoupon: (code: string) => Promise<void>;
+  removeCoupon: () => Promise<boolean>;
   toggleFavorite: (productId: string) => void;
-  placeOrder: (total: number, addressId?: string) => Order;
-  addPaymentMethod: (card: Omit<PaymentMethod, 'id'>) => void;
-  deletePaymentMethod: (id: string) => void;
+  refreshOrders: () => Promise<void>;
+  /** Places a cash on delivery order for everything in the cart. */
+  placeOrder: (addressId: string) => Promise<Order>;
   addAddress: (address: Omit<Address, 'id'>) => Promise<void> | void;
   updateAddress: (id: string, address: Partial<Omit<Address, 'id'>>) => Promise<void> | void;
   deleteAddress: (id: string) => Promise<void> | void;
@@ -335,10 +151,9 @@ interface AppContextType {
   updateProfile: (name: string, email: string) => Promise<void> | void;
   sendOtp: (phone: string, type?: 'login' | 'signup') => Promise<any>;
   verifyOtp: (phone: string, otp: string, isSignup?: boolean, name?: string, email?: string) => Promise<any>;
-  login: (email: string) => void;
   logout: () => Promise<void> | void;
-  cancelOrder: (orderId: string, reason: string) => void;
-  reorder: (orderId: string) => void;
+  /** Replaces the cart with the items of an earlier order. */
+  reorder: (orderId: string) => Promise<boolean>;
   markNotificationRead: (id: string) => void;
   markAllNotificationsRead: () => void;
   dismissNotification: (id: string) => void;
@@ -347,15 +162,15 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [products, setProducts] = useState<Product[]>(PRODUCTS);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [productsLoading, setProductsLoading] = useState(true);
   const [cart, setCart] = useState<CartItem[]>([]);
-  const [savedProducts, setSavedProducts] = useState<string[]>(['1', '4']);
-  const [orders, setOrders] = useState<Order[]>(MOCK_ORDERS);
-  const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([
-    { id: '1', cardholder: 'Gourmet Chef', cardNumber: '•••• •••• •••• 4321', expiry: '12/29' },
-  ]);
+  const [bill, setBill] = useState<Bill>(EMPTY_BILL);
+  const cartQueue = useRef<Promise<unknown>>(Promise.resolve());
+  const [savedProducts, setSavedProducts] = useState<string[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
   const [addresses, setAddresses] = useState<Address[]>([]);
-  const [notifications, setNotifications] = useState<Notification[]>(MOCK_NOTIFICATIONS);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
   const [user, setUser] = useState<User>({
     name: '',
     email: '',
@@ -404,7 +219,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               loggedIn: true,
             });
             await AsyncStorage.setItem('@meatmeets/user_profile', JSON.stringify(userData));
-            fetchAddresses();
+            loadAccount();
           }
         }
       } catch (e) {
@@ -413,7 +228,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
 
     restoreSession();
-    fetchProducts();
+    refreshProducts();
 
     setSessionExpiredCallback(() => {
       setUser({
@@ -423,76 +238,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         membership: 'Silver Member',
         loggedIn: false,
       });
-      setCart([]);
+      clearAccount();
     });
   }, []);
 
-  const fetchProducts = async () => {
+  const refreshProducts = async () => {
+    setProductsLoading(true);
     try {
-      const res = await apiClient.get('/products');
-      if (res.success && res.data && res.data.products) {
-        const mapped = res.data.products.map((p: any) => {
-          const catName = p.categoryId?.name || 'Mutton';
-          const firstVariant = p.variants && p.variants[0];
-          const weightLabel = firstVariant?.label || '500g';
-          const frontendPrice = firstVariant ? firstVariant.price / 1000 : 0;
-          const badge = p.badge || 'Fresh Cut';
-          
-          const firstImage = p.images?.[0];
-          let imageUri = undefined;
-          if (firstImage) {
-            imageUri = firstImage.startsWith('http') 
-              ? firstImage 
-              : API_BASE_URL.replace('/api', '') + firstImage;
-          }
-
-          const mappedVariants = (p.variants || []).map((v: any) => ({
-            weight: v.weightGrams,
-            label: v.label,
-            price: v.price / 1000,
-            compareAtPrice: v.compareAtPrice ? v.compareAtPrice / 1000 : undefined,
-            sku: v.sku,
-          }));
-
-          const tagsJoined = (p.tags || []).join(' ').toLowerCase();
-          const isBoneless = tagsJoined.includes('boneless') || p.name.toLowerCase().includes('boneless');
-          const isLiver = tagsJoined.includes('liver') || p.name.toLowerCase().includes('liver');
-          const isKidney = tagsJoined.includes('kidney') || p.name.toLowerCase().includes('kidney');
-          
-          let icon = '🍖';
-          if (isBoneless || isLiver || isKidney) {
-            icon = '🥩';
-          }
-
-          return {
-            id: p._id,
-            name: p.name,
-            category: catName,
-            weight: weightLabel,
-            price: frontendPrice,
-            rating: 4.8,
-            badge: badge,
-            icon: icon,
-            description: p.description || '',
-            images: (p.images || []).map((img: string) => 
-              img.startsWith('http') ? img : API_BASE_URL.replace('/api', '') + img
-            ),
-            imageUri: imageUri,
-            weightVariants: mappedVariants,
-            nutritionalInfo: p.nutritionalInfo ? {
-              calories: p.nutritionalInfo.calories,
-              protein: p.nutritionalInfo.protein,
-              fat: p.nutritionalInfo.fat,
-              carbohydrates: p.nutritionalInfo.carbohydrates,
-              per100g: true,
-            } : undefined,
-          };
-        });
-        setProducts(mapped);
-      }
+      const res = await apiClient.get('/products?limit=100');
+      setProducts(res.data.products.map(mapProduct));
     } catch (e) {
       console.error('Failed to fetch products:', e);
+    } finally {
+      setProductsLoading(false);
     }
+  };
+
+  const loadAccount = () => {
+    fetchAddresses();
+    refreshCart();
+    refreshOrders();
+  };
+
+  const clearAccount = () => {
+    setAddresses([]);
+    setOrders([]);
+    setCart([]);
+    setBill(EMPTY_BILL);
   };
 
   const sendOtp = async (phone: string, type?: 'login' | 'signup') => {
@@ -535,40 +307,48 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       setUser(appUser);
       await AsyncStorage.setItem('@meatmeets/user_profile', JSON.stringify(finalUser));
-      fetchAddresses();
+      loadAccount();
       return res;
     }
     throw new Error('Authentication failed');
   };
 
 
-  const addToCart = (product: Product, quantity: number = 1) => {
-    setCart((prev) => {
-      const existing = prev.find((item) => item.product.id === product.id);
-      if (existing) {
-        return prev.map((item) =>
-          item.product.id === product.id ? { ...item, quantity: item.quantity + quantity } : item
-        );
-      }
-      return [...prev, { product, quantity }];
+  // One cart request at a time, so an earlier reply can't overwrite a later one.
+  const sendCart = (send: () => Promise<any>): Promise<void> => {
+    const sent = cartQueue.current.then(async () => {
+      const { items, bill: newBill } = mapCart((await send()).data);
+      setCart(items);
+      setBill(newBill);
     });
+    cartQueue.current = sent.catch(() => {});
+    return sent;
   };
 
-  const removeFromCart = (productId: string) => {
-    setCart((prev) => prev.filter((item) => item.product.id !== productId));
-  };
-
-  const updateCartQuantity = (productId: string, quantity: number) => {
-    if (quantity <= 0) {
-      removeFromCart(productId);
-      return;
-    }
-    setCart((prev) =>
-      prev.map((item) => (item.product.id === productId ? { ...item, quantity } : item))
+  const changeCart = (send: () => Promise<any>) =>
+    sendCart(send).then(
+      () => true,
+      (e) => {
+        alert(e.message);
+        return false;
+      }
     );
-  };
 
-  const clearCart = () => setCart([]);
+  const refreshCart = () =>
+    sendCart(() => apiClient.get('/cart')).catch((e) => console.error('Failed to fetch cart:', e));
+
+  const addToCart = (product: Product, quantity: number = 1, sku = product.weightVariants[0]?.sku) =>
+    changeCart(() => apiClient.post('/cart/items', { productId: product.id, sku, quantity }));
+
+  const removeFromCart = (sku: string) => changeCart(() => apiClient.delete(`/cart/items/${sku}`));
+
+  const updateCartQuantity = (sku: string, quantity: number) =>
+    changeCart(() => apiClient.patch(`/cart/items/${sku}`, { quantity }));
+
+  const applyCoupon = (code: string) =>
+    sendCart(() => apiClient.post('/cart/apply-coupon', { code }));
+
+  const removeCoupon = () => changeCart(() => apiClient.delete('/cart/remove-coupon'));
 
   const toggleFavorite = (productId: string) => {
     setSavedProducts((prev) =>
@@ -576,42 +356,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     );
   };
 
-  const placeOrder = (total: number, addressId?: string): Order => {
-    const defaultAddress = addresses.find((a) => a.isDefault) || addresses[0];
-    const addr = addressId ? (addresses.find((a) => a.id === addressId) ?? defaultAddress) : defaultAddress;
-    const subtotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
-    const orderId = `MM-2026-${String(Math.floor(100 + Math.random() * 900)).padStart(5, '0')}`;
-    const newOrder: Order = {
-      id: orderId,
-      orderNumber: orderId,
-      date: new Date().toISOString().split('T')[0],
-      items: [...cart],
-      subtotal: Math.round(subtotal * 100) / 100,
-      deliveryFee: 49,
-      discount: Math.round((subtotal + 49 - total) * 100) / 100,
-      total,
-      status: 'pending',
-      statusHistory: [{ status: 'pending', timestamp: new Date().toLocaleString('en-IN') }],
-      address: addr,
-      paymentMethod: paymentMethods[0]?.cardNumber || 'UPI',
-      estimatedDelivery: 'Today, within 2 hours',
-    };
-    setOrders((prev) => [newOrder, ...prev]);
-    clearCart();
-    return newOrder;
+  const refreshOrders = async () => {
+    try {
+      const res = await apiClient.get('/orders?limit=100');
+      setOrders(res.data.map(mapOrder));
+    } catch (e) {
+      console.error('Failed to fetch orders:', e);
+    }
   };
 
-  const addPaymentMethod = (card: Omit<PaymentMethod, 'id'>) => {
-    const newCard: PaymentMethod = {
-      ...card,
-      id: Math.random().toString(),
-      cardNumber: `•••• •••• •••• ${card.cardNumber.slice(-4)}`,
-    };
-    setPaymentMethods((prev) => [...prev, newCard]);
-  };
-
-  const deletePaymentMethod = (id: string) => {
-    setPaymentMethods((prev) => prev.filter((c) => c.id !== id));
+  const placeOrder = async (addressId: string) => {
+    try {
+      const res = await apiClient.post('/orders', { addressId, paymentMethod: 'cod' });
+      const order = mapOrder(res.data.order);
+      setOrders((prev) => [order, ...prev]);
+      return order;
+    } catch (e) {
+      // The order may have been placed even though its reply was lost.
+      refreshOrders();
+      throw e;
+    } finally {
+      refreshCart();
+    }
   };
 
   const addAddress = async (address: Omit<Address, 'id'>) => {
@@ -739,16 +505,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
-  const login = (email: string) => {
-    setUser({
-      name: email.split('@')[0].replace(/[._]/g, ' ').toUpperCase(),
-      email,
-      phone: '',
-      membership: 'Silver Member',
-      loggedIn: true,
-    });
-  };
-
   const logout = async () => {
     try {
       const refreshToken = await getRefreshToken();
@@ -767,34 +523,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         membership: 'Silver Member',
         loggedIn: false,
       });
-      setAddresses([]);
-      clearCart();
+      clearAccount();
     }
   };
 
-  const cancelOrder = (orderId: string, reason: string) => {
-    setOrders((prev) =>
-      prev.map((o) =>
-        o.id === orderId
-          ? {
-              ...o,
-              status: 'cancelled',
-              cancellationReason: reason,
-              statusHistory: [
-                ...o.statusHistory,
-                { status: 'cancelled', timestamp: new Date().toLocaleString('en-IN') },
-              ],
-            }
-          : o
-      )
-    );
-  };
-
-  const reorder = (orderId: string) => {
-    const order = orders.find((o) => o.id === orderId);
-    if (!order) return;
-    order.items.forEach((item) => addToCart(item.product, item.quantity));
-  };
+  const reorder = (orderId: string) => changeCart(() => apiClient.post(`/orders/${orderId}/reorder`));
 
   const markNotificationRead = (id: string) => {
     setNotifications((prev) =>
@@ -814,21 +547,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     <AppContext.Provider
       value={{
         products,
+        productsLoading,
+        refreshProducts,
         cart,
+        bill,
         savedProducts,
         orders,
-        paymentMethods,
         addresses,
         notifications,
         user,
         addToCart,
         removeFromCart,
         updateCartQuantity,
-        clearCart,
+        refreshCart,
+        applyCoupon,
+        removeCoupon,
         toggleFavorite,
+        refreshOrders,
         placeOrder,
-        addPaymentMethod,
-        deletePaymentMethod,
         addAddress,
         updateAddress,
         deleteAddress,
@@ -836,9 +572,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         updateProfile,
         sendOtp,
         verifyOtp,
-        login,
         logout,
-        cancelOrder,
         reorder,
         markNotificationRead,
         markAllNotificationsRead,

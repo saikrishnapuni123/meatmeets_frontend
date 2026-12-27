@@ -99,40 +99,6 @@ export const getStyles = (theme: AppTheme) =>
     formInput: {
       marginBottom: gap.base,
     },
-    // Razorpay Simulator UI
-    razorpayHeader: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      backgroundColor: '#0B2B64',
-      padding: inset.lg,
-      borderTopLeftRadius: borderRadius.xl,
-      borderTopRightRadius: borderRadius.xl,
-    },
-    razorpayBody: {
-      backgroundColor: theme.colors.surface,
-      padding: inset.xl,
-      borderBottomLeftRadius: borderRadius.xl,
-      borderBottomRightRadius: borderRadius.xl,
-    },
-    razorpayLogo: {
-      color: '#FFFFFF',
-      fontWeight: '900',
-      fontSize: fontSize.lg,
-    },
-    razorpayAmount: {
-      color: '#FFFFFF',
-      fontWeight: 'bold',
-      fontSize: fontSize.base,
-    },
-    razorpayOptions: {
-      marginVertical: inset.lg,
-    },
-    razorpayBtn: {
-      height: 48,
-      borderRadius: borderRadius.md,
-      marginVertical: inset.xs,
-    },
     avatarIconContainer: {
       width: 48,
       height: 48,

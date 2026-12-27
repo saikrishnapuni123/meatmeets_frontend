@@ -145,21 +145,6 @@ export default function LiveOrderTrackingScreen() {
 
         <Divider style={{ marginVertical: inset.md }} />
 
-        {/* Details: Est. Delivery */}
-        <View style={styles.detailSection}>
-          <Ionicons name="time" size={20} color={theme.colors.primary} />
-          <View style={styles.detailText}>
-            <Typography variant="caption" color="textSecondary">
-              Estimated Delivery
-            </Typography>
-            <Typography variant="body" style={{ fontWeight: 'bold', marginTop: 2 }}>
-              {order.estimatedDelivery}
-            </Typography>
-          </View>
-        </View>
-
-        <Divider style={{ marginVertical: inset.md }} />
-
         {/* Details: Delivery Address */}
         <View style={styles.detailSection}>
           <Ionicons name="location" size={20} color={theme.colors.primary} />

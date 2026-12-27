@@ -8,7 +8,6 @@ import { useTheme } from '../../themes/ThemeContext';
 import { borderRadius, borderWidth } from '../../tokens/shape';
 import { spacing } from '../../tokens/spacing';
 import { fontFamily } from '../../tokens/typography';
-import { PRODUCT_IMAGES } from '../../../context/ProductImageMapping';
 
 const { width } = Dimensions.get('window');
 
@@ -51,8 +50,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
       {product.imageUri ? (
         <Image source={{ uri: product.imageUri }} style={styles.productImage} resizeMode="cover" />
-      ) : PRODUCT_IMAGES[product.id] ? (
-        <Image source={PRODUCT_IMAGES[product.id]} style={styles.productImage} resizeMode="cover" />
       ) : (
         <View style={[styles.productImage, { backgroundColor: theme.colors.surfaceAlt, alignItems: 'center', justifyContent: 'center', height: 100, borderRadius: 8 }]}>
           <Typography style={{ fontSize: 32 }}>🍖</Typography>
@@ -68,7 +65,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </Typography>
 
         <View style={styles.priceRow}>
-          <Typography variant="price">₹{Math.round(product.price * 10)}</Typography>
+          <Typography variant="price">₹{Math.round(product.price)}</Typography>
           <TouchableOpacity
             onPress={onAddPress}
             style={[

@@ -2,7 +2,7 @@
 // MeatMeets — Home Discovery Screen
 // Route: MainTabs/HomeTab/Home
 // ─────────────────────────────────────────────
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import {
   View,
   ScrollView,
@@ -19,6 +19,7 @@ import {
   ProductCard,
   ProductCardSkeleton,
   IconButton,
+  Button,
 } from '../../design-system/components';
 import { HomeStackParamList } from '../../navigation/types';
 import { getStyles } from './HomeScreen.styles';
@@ -27,18 +28,7 @@ export default function HomeScreen() {
   const { theme } = useTheme();
   const styles = getStyles(theme);
   const navigation = useNavigation<NativeStackNavigationProp<HomeStackParamList>>();
-  const { products, cart, savedProducts, addToCart, toggleFavorite, user } = useApp();
-
-  // ── States ────────────────────────────────────
-  const [isLoadingProducts, setIsLoadingProducts] = useState(true);
-
-  // ── Simulated Loading on mount ────────────────
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoadingProducts(false);
-    }, 1200);
-    return () => clearTimeout(timer);
-  }, []);
+  const { products, productsLoading, refreshProducts, cart, savedProducts, addToCart, toggleFavorite, user } = useApp();
 
   // ── Helper counts ─────────────────────────────
   const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -72,7 +62,7 @@ export default function HomeScreen() {
         {/* User Greeting */}
         <View style={styles.greetingContainer}>
           <Typography variant="h2" color="textPrimary" style={styles.greetingTitle}>
-            Good Morning, {user?.name || 'Arjun'} 👋
+            Good Morning, {user?.name || 'there'} 👋
           </Typography>
           <Typography variant="body" color="textSecondary" style={styles.greetingSubtitle}>
             What would you like today?
@@ -84,7 +74,7 @@ export default function HomeScreen() {
           <Typography style={styles.sectionTitle}>Our Premium Mutton Cuts</Typography>
         </View>
 
-        {isLoadingProducts ? (
+        {productsLoading ? (
           <View style={styles.gridContainer}>
             {[1, 2, 3, 4].map((i) => (
               <ProductCardSkeleton key={i} />
@@ -93,8 +83,9 @@ export default function HomeScreen() {
         ) : products.length === 0 ? (
           <View style={styles.gridContainer}>
             <Typography variant="body" color="textSecondary">
-              No products available at the moment.
+              We couldn't load any products.
             </Typography>
+            <Button title="Try Again" variant="outline" onPress={refreshProducts} />
           </View>
         ) : (
           <View style={styles.gridContainer}>

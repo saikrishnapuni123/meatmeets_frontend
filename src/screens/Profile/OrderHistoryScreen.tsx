@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import {
   View,
   FlatList,
@@ -7,7 +7,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ProfileStackParamList } from '../../navigation/types';
 import { useTheme } from '../../design-system/themes/ThemeContext';
@@ -23,12 +23,19 @@ import {
 import { spacing, inset, screenPadding, gap } from '../../design-system/tokens/spacing';
 import { borderRadius, borderWidth } from '../../design-system/tokens/shape';
 
-type FilterType = 'All' | 'Active' | 'Delivered' | 'Cancelled';
+type FilterType = 'All' | 'Active' | 'Delivered';
 
 export default function OrderHistoryScreen() {
   const { theme } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<ProfileStackParamList>>();
-  const { orders, reorder } = useApp();
+  const { orders, refreshOrders, reorder } = useApp();
+
+  useFocusEffect(
+    useCallback(() => {
+      refreshOrders();
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+  );
 
   const [activeFilter, setActiveFilter] = useState<FilterType>('All');
   const [reorderSuccessVisible, setReorderSuccessVisible] = useState(false);
@@ -38,7 +45,6 @@ export default function OrderHistoryScreen() {
       case 'pending':
         return 'pending';
       case 'confirmed':
-      case 'processing':
       case 'packed':
         return 'processing';
       case 'out_for_delivery':
@@ -56,13 +62,10 @@ export default function OrderHistoryScreen() {
     return orders.filter((order) => {
       const status = order.status;
       if (activeFilter === 'Active') {
-        return ['pending', 'confirmed', 'processing', 'packed', 'out_for_delivery'].includes(status);
+        return ['pending', 'confirmed', 'packed', 'out_for_delivery'].includes(status);
       }
       if (activeFilter === 'Delivered') {
         return status === 'delivered';
-      }
-      if (activeFilter === 'Cancelled') {
-        return status === 'cancelled';
       }
       return true;
     });
@@ -70,7 +73,7 @@ export default function OrderHistoryScreen() {
 
   const activeCount = useMemo(() => {
     return orders.filter((order) =>
-      ['pending', 'confirmed', 'processing', 'packed', 'out_for_delivery'].includes(order.status)
+      ['pending', 'confirmed', 'packed', 'out_for_delivery'].includes(order.status)
     ).length;
   }, [orders]);
 
@@ -78,13 +81,8 @@ export default function OrderHistoryScreen() {
     return orders.filter((order) => order.status === 'delivered').length;
   }, [orders]);
 
-  const cancelledCount = useMemo(() => {
-    return orders.filter((order) => order.status === 'cancelled').length;
-  }, [orders]);
-
-  const handleReorder = (orderId: string) => {
-    reorder(orderId);
-    setReorderSuccessVisible(true);
+  const handleReorder = async (orderId: string) => {
+    if (await reorder(orderId)) setReorderSuccessVisible(true);
   };
 
   const renderFilterTab = (filter: FilterType, count: number) => {
@@ -132,7 +130,6 @@ export default function OrderHistoryScreen() {
           {renderFilterTab('All', orders.length)}
           {renderFilterTab('Active', activeCount)}
           {renderFilterTab('Delivered', deliveredCount)}
-          {renderFilterTab('Cancelled', cancelledCount)}
         </ScrollView>
       </View>
 
@@ -154,6 +151,7 @@ export default function OrderHistoryScreen() {
           renderItem={({ item }) => {
             const mappedOrder: OrderDetailType = {
               id: item.id,
+              orderNumber: item.orderNumber,
               date: item.date,
               total: item.total,
               status: getMappedStatus(item.status),
@@ -162,7 +160,7 @@ export default function OrderHistoryScreen() {
                 product: {
                   id: i.product.id,
                   name: i.product.name,
-                  icon: i.product.icon,
+                  imageUri: i.product.imageUri,
                 },
                 quantity: i.quantity,
               })),
@@ -171,7 +169,7 @@ export default function OrderHistoryScreen() {
             return (
               <OrderCard
                 order={mappedOrder}
-                onTrack={(id) => navigation.navigate('LiveOrderTracking', { orderId: id })}
+                onTrack={(id) => navigation.navigate('OrderDetail', { orderId: id })}
                 onReorder={handleReorder}
                 onViewDetail={(id) => navigation.navigate('OrderDetail', { orderId: id })}
               />
@@ -184,7 +182,7 @@ export default function OrderHistoryScreen() {
       <ConfirmDialog
         visible={reorderSuccessVisible}
         title="Added to Cart!"
-        message="Items from this order have been added to your cart."
+        message="Your cart now has the items from this order."
         iconName="cart-outline"
         iconVariant="success"
         confirmAction={{

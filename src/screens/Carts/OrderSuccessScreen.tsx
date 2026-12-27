@@ -1,9 +1,8 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { useTheme } from '../../design-system/themes/ThemeContext';
-import { useApp } from '../../context/AppContext';
 import { CartStackParamList } from '../../navigation/types';
 import { Typography, Card, Button } from '../../design-system/components';
 import { LottieSuccess } from './components/LottieSuccess';
@@ -14,26 +13,20 @@ type Props = NativeStackScreenProps<CartStackParamList, 'OrderSuccess'>;
 export default function OrderSuccessScreen({ route, navigation }: Props) {
   const { theme } = useTheme();
   const styles = getStyles(theme);
-  const { clearCart } = useApp();
 
-  const { orderId, orderNumber, estimatedDelivery } = route.params;
+  const { orderId, orderNumber } = route.params;
 
-  // On mount: Clear the cart store
-  useEffect(() => {
-    clearCart();
-  }, []);
+  const parent = navigation.getParent();
 
   const handleTrackOrder = () => {
-    // Navigate to LiveOrderTracking inside the Profile stack
-    navigation.getParent()?.navigate('ProfileTab', {
-      screen: 'LiveOrderTracking',
-      params: { orderId },
-    });
+    navigation.popToTop();
+    // initial: false keeps Profile underneath, so Back works.
+    parent?.navigate('ProfileTab', { screen: 'OrderDetail', params: { orderId }, initial: false });
   };
 
   const handleContinueShopping = () => {
-    // Navigate to Home Tab stack
-    navigation.getParent()?.navigate('HomeTab');
+    navigation.popToTop();
+    parent?.navigate('HomeTab');
   };
 
   return (
@@ -57,15 +50,6 @@ export default function OrderSuccessScreen({ route, navigation }: Props) {
           </Typography>
           <Typography variant="bodySmall" style={{ fontWeight: 'bold' }}>
             {orderNumber}
-          </Typography>
-        </View>
-
-        <View style={styles.detailRow}>
-          <Typography variant="bodySmall" color="textSecondary">
-            Estimated Delivery
-          </Typography>
-          <Typography variant="bodySmall" color="primary" style={{ fontWeight: 'bold' }}>
-            {estimatedDelivery}
           </Typography>
         </View>
       </Card>

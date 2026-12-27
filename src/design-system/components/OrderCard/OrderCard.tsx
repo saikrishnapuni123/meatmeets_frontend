@@ -9,19 +9,19 @@ import { borderRadius, borderWidth } from '../../tokens/shape';
 import { spacing } from '../../tokens/spacing';
 import { palette } from '../../tokens/colors';
 import { fontFamily } from '../../tokens/typography';
-import { PRODUCT_IMAGES } from '../../../context/ProductImageMapping';
 
 export interface OrderItem {
   product: {
     id: string;
     name: string;
-    icon: string;
+    imageUri?: string;
   };
   quantity: number;
 }
 
 export interface OrderDetailType {
   id: string;
+  orderNumber: string;
   date: string;
   items: OrderItem[];
   total: number;
@@ -75,7 +75,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
       <View style={styles.header}>
         <View>
           <Typography variant="bodySmall" style={styles.orderId}>
-            Order ID: {order.id}
+            Order #{order.orderNumber}
           </Typography>
           <Typography variant="caption" color="textSecondary" style={{ marginTop: 2 }}>
             Placed on {order.date}
@@ -86,17 +86,17 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
       <View style={styles.body}>
         <View style={styles.itemsSummary}>
-          {PRODUCT_IMAGES[order.items[0]?.product.id] ? (
+          {order.items[0]?.product.imageUri ? (
             <Image
-              source={PRODUCT_IMAGES[order.items[0]?.product.id]}
+              source={{ uri: order.items[0].product.imageUri }}
               style={styles.summaryImage}
             />
           ) : (
             <Typography style={styles.summaryEmoji}>
-              {order.items[0]?.product.icon || '🥩'}
+              🥩
             </Typography>
           )}
-          <View style={{ marginLeft: 12 }}>
+          <View style={{ flex: 1, marginHorizontal: 12 }}>
             <Typography variant="bodySmall" style={{ fontWeight: 'bold' }}>
               {order.items[0]?.product.name || 'Premium Cut'}
               {order.items.length > 1 ? ` + ${order.items.length - 1} other items` : ''}

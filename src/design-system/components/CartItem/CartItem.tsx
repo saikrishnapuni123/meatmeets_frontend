@@ -6,26 +6,26 @@ import { QuantitySelector } from '../QuantitySelector';
 import { useTheme } from '../../themes/ThemeContext';
 import { borderRadius, borderWidth } from '../../tokens/shape';
 import { spacing } from '../../tokens/spacing';
-import { PRODUCT_IMAGES } from '../../../context/ProductImageMapping';
 
 export interface CartProductType {
   id: string;
   name: string;
-  category: string;
   weight: string;
   price: number;
-  icon: string;
+  imageUri?: string;
 }
 
 export interface CartItemType {
+  sku: string;
   product: CartProductType;
   quantity: number;
+  problem?: string;
 }
 
 export interface CartItemProps {
   item: CartItemType;
-  onQuantityChange: (productId: string, quantity: number) => void;
-  onRemove: (productId: string) => void;
+  onQuantityChange: (sku: string, quantity: number) => void;
+  onRemove: (sku: string) => void;
 }
 
 export const CartItem: React.FC<CartItemProps> = ({
@@ -34,7 +34,7 @@ export const CartItem: React.FC<CartItemProps> = ({
   onRemove,
 }) => {
   const { theme } = useTheme();
-  const { product, quantity } = item;
+  const { sku, product, quantity, problem } = item;
 
   return (
     <View style={[styles.container, { borderBottomColor: theme.colors.border }]}>
@@ -43,10 +43,10 @@ export const CartItem: React.FC<CartItemProps> = ({
 
         {/* Product Image — fixed size, no flex */}
         <View style={[styles.imageBadge, { backgroundColor: theme.colors.surfaceAlt }]}>
-          {PRODUCT_IMAGES[product.id] ? (
-            <Image source={PRODUCT_IMAGES[product.id]} style={styles.image} resizeMode="cover" />
+          {product.imageUri ? (
+            <Image source={{ uri: product.imageUri }} style={styles.image} resizeMode="cover" />
           ) : (
-            <Typography style={styles.emoji}>{product.icon}</Typography>
+            <Typography style={styles.emoji}>🥩</Typography>
           )}
         </View>
 
@@ -58,8 +58,8 @@ export const CartItem: React.FC<CartItemProps> = ({
           <Typography variant="caption" color="textSecondary" style={styles.weight}>
             {product.weight}
           </Typography>
-          <Typography variant="bodySmall" color="primary" style={styles.price}>
-            ₹{Math.round(product.price * 10 * quantity)}
+          <Typography variant="bodySmall" color={problem ? 'error' : 'primary'} style={styles.price}>
+            {problem ?? `₹${Math.round(product.price * quantity)}`}
           </Typography>
         </View>
 
@@ -67,7 +67,7 @@ export const CartItem: React.FC<CartItemProps> = ({
         <View style={styles.actions}>
           {/* Trash button aligned to the right */}
           <TouchableOpacity
-            onPress={() => onRemove(product.id)}
+            onPress={() => onRemove(sku)}
             style={styles.removeBtn}
             activeOpacity={0.7}
             hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
@@ -78,8 +78,8 @@ export const CartItem: React.FC<CartItemProps> = ({
           {/* Quantity selector */}
           <QuantitySelector
             quantity={quantity}
-            onIncrement={() => onQuantityChange(product.id, quantity + 1)}
-            onDecrement={() => onQuantityChange(product.id, quantity - 1)}
+            onIncrement={() => onQuantityChange(sku, quantity + 1)}
+            onDecrement={() => onQuantityChange(sku, quantity - 1)}
             size="small"
             style={styles.qty}
           />

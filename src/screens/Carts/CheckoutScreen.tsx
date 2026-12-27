@@ -1,27 +1,22 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   ScrollView,
   TouchableOpacity,
   Modal,
   FlatList,
-  ActivityIndicator,
 } from 'react-native';
-import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
-import { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useTheme } from '../../design-system/themes/ThemeContext';
-import { useApp, Address } from '../../context/AppContext';
+import { useApp } from '../../context/AppContext';
 import { CartStackParamList } from '../../navigation/types';
 import {
   Typography,
   Card,
   Button,
-  Input,
   PriceSummaryCard,
-  Avatar,
-  Divider,
   StackScreenHeader,
 } from '../../design-system/components';
 import { getStyles } from './CheckoutScreen.styles';
@@ -29,20 +24,15 @@ import { fontSize } from '../../design-system/tokens/typography';
 
 type Props = NativeStackScreenProps<CartStackParamList, 'Checkout'>;
 
-export default function CheckoutScreen({ route, navigation }: Props) {
+export default function CheckoutScreen({ navigation }: Props) {
   const { theme } = useTheme();
   const styles = getStyles(theme);
   const {
     cart,
+    bill,
     addresses,
     placeOrder,
-    user,
   } = useApp();
-
-  // Retrieve coupon params passed from CartScreen
-  const routeParams = route.params as { appliedCoupon?: string; couponDiscount?: number } | undefined;
-  const appliedCoupon = routeParams?.appliedCoupon || null;
-  const couponDiscount = routeParams?.couponDiscount || 0;
 
   // ── States ────────────────────────────────────
   const [selectedAddressId, setSelectedAddressId] = useState<string>('');
@@ -51,70 +41,36 @@ export default function CheckoutScreen({ route, navigation }: Props) {
 
   // Modals
   const [showAddressModal, setShowAddressModal] = useState(false);
-  const [showRazorpayModal, setShowRazorpayModal] = useState(false);
 
-  // Set default address on mount
+  // Start on the default address, and move to an address the customer has just added.
+  const addressCount = useRef(addresses.length);
   useEffect(() => {
-    if (addresses.length > 0) {
-      if (!selectedAddressId || !addresses.some((a) => a.id === selectedAddressId)) {
-        // Automatically select the newly created address, which is appended at the end
-        setSelectedAddressId(addresses[addresses.length - 1].id);
-      }
-    } else {
-      setSelectedAddressId('');
-    }
+    const last = addresses[addresses.length - 1];
+    const hasNew = addresses.length > addressCount.current;
+    addressCount.current = addresses.length;
+    setSelectedAddressId((current) => {
+      if (addresses.some((a) => a.id === current) && !hasNew) return current;
+      if (current && hasNew) return last.id;
+      return (addresses.find((a) => a.isDefault) ?? last)?.id ?? '';
+    });
   }, [addresses]);
 
   const selectedAddress = addresses.find((a) => a.id === selectedAddressId);
 
-  // ── Calculations ──────────────────────────────
-  const subtotal = cart.reduce((acc, item) => acc + item.product.price * 10 * item.quantity, 0);
-  const deliveryFee = subtotal > 1000 || subtotal === 0 ? 0 : 40;
-  const total = Math.max(0, subtotal + deliveryFee - couponDiscount);
-
-  // ── Checkout / Razorpay Flow ─────────────────
-  const handlePlaceOrder = () => {
+  const handlePlaceOrder = async () => {
     if (!selectedAddressId) {
       setOrderError('Please select a delivery address.');
       return;
     }
     setOrderError('');
     setIsPlacingOrder(true);
-
-    // Simulate POST /orders (generating order id)
-    setTimeout(() => {
+    try {
+      const { id, orderNumber } = await placeOrder(selectedAddressId);
+      navigation.replace('OrderSuccess', { orderId: id, orderNumber });
+    } catch (e: any) {
+      setOrderError(e.message);
       setIsPlacingOrder(false);
-      setShowRazorpayModal(true);
-    }, 800);
-  };
-
-  const handleRazorpaySuccess = () => {
-    setShowRazorpayModal(false);
-    setIsPlacingOrder(true);
-
-    // Simulate POST /payments/verify API call
-    setTimeout(() => {
-      const generatedOrderId = `MM-${Math.floor(1000 + Math.random() * 9000)}`;
-      const generatedOrderNumber = `#MM-2026-${Math.floor(10000 + Math.random() * 90000)}`;
-      
-      // Update Context state (adds to order history & clears cart)
-      placeOrder(total);
-      
-      setIsPlacingOrder(false);
-      
-      // Navigate to Order Success Screen
-      navigation.replace('OrderSuccess', {
-        orderId: generatedOrderId,
-        orderNumber: generatedOrderNumber,
-        estimatedDelivery: '30-45 mins',
-      });
-    }, 600);
-  };
-
-  const handleRazorpayFailure = () => {
-    setShowRazorpayModal(false);
-    setIsPlacingOrder(false);
-    setOrderError('Payment was cancelled or failed. Please try again.');
+    }
   };
 
   return (
@@ -180,12 +136,12 @@ export default function CheckoutScreen({ route, navigation }: Props) {
             Order Summary
           </Typography>
           {cart.map((item) => (
-            <View key={item.product.id} style={styles.orderSummaryRow}>
+            <View key={item.sku} style={styles.orderSummaryRow}>
               <Typography variant="bodySmall" color="textSecondary" style={{ flex: 1 }}>
                 {item.product.name} <Typography variant="caption" color="textSecondary">({item.product.weight})</Typography> × {item.quantity}
               </Typography>
               <Typography variant="bodySmall" style={{ fontWeight: '600' }}>
-                ₹{Math.round(item.product.price * 10 * item.quantity)}
+                ₹{Math.round(item.product.price * item.quantity)}
               </Typography>
             </View>
           ))}
@@ -194,14 +150,30 @@ export default function CheckoutScreen({ route, navigation }: Props) {
         {/* Price Summary Breakdown */}
         <View style={styles.priceSummaryContainer}>
           <PriceSummaryCard
-            subtotal={subtotal}
-            deliveryFee={deliveryFee}
-            couponDiscount={couponDiscount}
-            totalAmount={total}
-            couponCode={appliedCoupon || undefined}
+            subtotal={bill.subtotal}
+            deliveryFee={bill.deliveryFee}
+            couponDiscount={bill.discount}
+            totalAmount={bill.total}
+            couponCode={bill.couponCode}
           />
         </View>
 
+        {/* Payment Method */}
+        <Card style={styles.sectionCard} elevation="none">
+          <View style={styles.addressContent}>
+            <View style={[styles.avatarIconContainer, { backgroundColor: theme.colors.primaryLight }]}>
+              <Ionicons name="cash-outline" size={24} color={theme.colors.primary} />
+            </View>
+            <View style={styles.addressDetails}>
+              <Typography variant="body" style={{ fontWeight: 'bold' }}>
+                Cash on Delivery
+              </Typography>
+              <Typography variant="bodySmall" color="textSecondary">
+                Pay when your order arrives
+              </Typography>
+            </View>
+          </View>
+        </Card>
 
 
         {/* Error message */}
@@ -220,15 +192,12 @@ export default function CheckoutScreen({ route, navigation }: Props) {
         ]}
       >
         <Button
-          title={isPlacingOrder ? 'Processing...' : `Place Order & Pay  ₹${Math.round(total)}`}
+          title={isPlacingOrder ? 'Processing...' : `Place Order  ₹${Math.round(bill.total)}`}
           onPress={handlePlaceOrder}
           disabled={isPlacingOrder}
           loading={isPlacingOrder}
           style={styles.payBtn}
         />
-        <Typography color="textSecondary" style={styles.powerByText}>
-          Secured Payments powered by <Typography style={{ fontWeight: 'bold', color: '#0B2B64' }}>Razorpay</Typography>
-        </Typography>
       </View>
 
       {/* ────────────────── SELECT ADDRESS MODAL ────────────────── */}
@@ -279,57 +248,6 @@ export default function CheckoutScreen({ route, navigation }: Props) {
         </View>
       </Modal>
 
-
-
-      {/* ────────────────── RAZORPAY SIMULATOR SHEET ────────────────── */}
-      <Modal
-        visible={showRazorpayModal}
-        animationType="slide"
-        transparent
-        onRequestClose={handleRazorpayFailure}
-      >
-        <View style={styles.modalOverlay}>
-          <View>
-            {/* Razorpay Brand Header */}
-            <View style={styles.razorpayHeader}>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Ionicons name="card" size={22} color="#FFFFFF" style={{ marginRight: 8 }} />
-                <Typography style={styles.razorpayLogo}>Razorpay</Typography>
-              </View>
-              <Typography style={styles.razorpayAmount}>₹{Math.round(total)}</Typography>
-            </View>
-
-            {/* Simulated Checkout Area */}
-            <View style={styles.razorpayBody}>
-              <Typography variant="h3" style={{ marginBottom: 4 }}>MeatMeets Checkout</Typography>
-              <Typography variant="bodySmall" color="textSecondary" style={{ marginBottom: 16 }}>
-                Fresh Meat Order (Prefill: {user.name} — {user.email})
-              </Typography>
-              
-              <Divider style={{ marginVertical: 8 }} />
-
-              <View style={styles.razorpayOptions}>
-                <Button
-                  title={`Pay Now  ₹${Math.round(total)} (Success)`}
-                  onPress={handleRazorpaySuccess}
-                  style={[styles.razorpayBtn, { backgroundColor: '#1A5FCE' }]}
-                />
-                <Button
-                  title="Cancel Payment (Simulation Error)"
-                  variant="outline"
-                  onPress={handleRazorpayFailure}
-                  style={styles.razorpayBtn}
-                  textStyle={{ color: theme.colors.error }}
-                />
-              </View>
-
-              <Typography align="center" variant="caption" color="textSecondary">
-                This is a simulated Razorpay checkout for development testing.
-              </Typography>
-            </View>
-          </View>
-        </View>
-      </Modal>
     </View>
   );
 }
