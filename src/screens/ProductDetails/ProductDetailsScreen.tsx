@@ -62,10 +62,10 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
         if (res.success && res.data) {
           const p = res.data;
           const catName = p.categoryId?.name || 'Mutton';
-          const firstVariant = p.weightVariants && p.weightVariants[0];
+          const firstVariant = p.variants && p.variants[0];
           const weightLabel = firstVariant?.label || '500g';
           const frontendPrice = firstVariant ? firstVariant.price / 1000 : 0;
-          const badge = p.freshnessTags?.[0] || 'Fresh Cut';
+          const badge = p.badge || 'Fresh Cut';
           
           const firstImage = p.images?.[0];
           let imageUri = undefined;
@@ -75,8 +75,8 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
               : API_BASE_URL.replace('/api', '') + firstImage;
           }
 
-          const mappedVariants = (p.weightVariants || []).map((v: any) => ({
-            weight: v.weight,
+          const mappedVariants = (p.variants || []).map((v: any) => ({
+            weight: v.weightGrams,
             label: v.label,
             price: v.price / 1000,
             compareAtPrice: v.compareAtPrice ? v.compareAtPrice / 1000 : undefined,
@@ -113,7 +113,7 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
               protein: p.nutritionalInfo.protein,
               fat: p.nutritionalInfo.fat,
               carbohydrates: p.nutritionalInfo.carbohydrates,
-              per100g: p.nutritionalInfo.per100g,
+              per100g: true,
             } : undefined,
           };
 

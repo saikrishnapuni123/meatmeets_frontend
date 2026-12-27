@@ -373,8 +373,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           label: addr.label || 'Home',
           recipientName: addr.recipientName || '',
           phone: addr.phone || '',
-          addressLine1: addr.line1 || '',
-          addressLine2: addr.line2 || '',
+          addressLine1: addr.addressLine1 || '',
+          addressLine2: addr.addressLine2 || '',
           pincode: addr.pincode || '',
           city: addr.city || '',
           state: addr.state || '',
@@ -433,10 +433,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (res.success && res.data && res.data.products) {
         const mapped = res.data.products.map((p: any) => {
           const catName = p.categoryId?.name || 'Mutton';
-          const firstVariant = p.weightVariants && p.weightVariants[0];
+          const firstVariant = p.variants && p.variants[0];
           const weightLabel = firstVariant?.label || '500g';
           const frontendPrice = firstVariant ? firstVariant.price / 1000 : 0;
-          const badge = p.freshnessTags?.[0] || 'Fresh Cut';
+          const badge = p.badge || 'Fresh Cut';
           
           const firstImage = p.images?.[0];
           let imageUri = undefined;
@@ -446,8 +446,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               : API_BASE_URL.replace('/api', '') + firstImage;
           }
 
-          const mappedVariants = (p.weightVariants || []).map((v: any) => ({
-            weight: v.weight,
+          const mappedVariants = (p.variants || []).map((v: any) => ({
+            weight: v.weightGrams,
             label: v.label,
             price: v.price / 1000,
             compareAtPrice: v.compareAtPrice ? v.compareAtPrice / 1000 : undefined,
@@ -484,7 +484,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               protein: p.nutritionalInfo.protein,
               fat: p.nutritionalInfo.fat,
               carbohydrates: p.nutritionalInfo.carbohydrates,
-              per100g: p.nutritionalInfo.per100g,
+              per100g: true,
             } : undefined,
           };
         });
@@ -620,8 +620,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         label: address.label,
         recipientName: address.recipientName,
         phone: address.phone,
-        line1: address.addressLine1,
-        line2: address.addressLine2,
+        addressLine1: address.addressLine1,
+        addressLine2: address.addressLine2,
         pincode: address.pincode,
         city: address.city,
         state: address.state,
@@ -634,8 +634,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           label: res.data.label || 'Home',
           recipientName: res.data.recipientName || '',
           phone: res.data.phone || '',
-          addressLine1: res.data.line1 || '',
-          addressLine2: res.data.line2 || '',
+          addressLine1: res.data.addressLine1 || '',
+          addressLine2: res.data.addressLine2 || '',
           pincode: res.data.pincode || '',
           city: res.data.city || '',
           state: res.data.state || '',
@@ -660,8 +660,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         label: address.label,
         recipientName: address.recipientName,
         phone: address.phone,
-        line1: address.addressLine1,
-        line2: address.addressLine2,
+        addressLine1: address.addressLine1,
+        addressLine2: address.addressLine2,
         pincode: address.pincode,
         city: address.city,
         state: address.state,
@@ -674,8 +674,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           label: res.data.label || 'Home',
           recipientName: res.data.recipientName || '',
           phone: res.data.phone || '',
-          addressLine1: res.data.line1 || '',
-          addressLine2: res.data.line2 || '',
+          addressLine1: res.data.addressLine1 || '',
+          addressLine2: res.data.addressLine2 || '',
           pincode: res.data.pincode || '',
           city: res.data.city || '',
           state: res.data.state || '',
