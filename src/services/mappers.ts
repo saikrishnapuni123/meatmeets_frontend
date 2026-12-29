@@ -47,6 +47,7 @@ export function mapProduct(p: any): Product {
 const mapItem = (i: any): CartItem => ({
   sku: i.sku,
   quantity: i.quantity,
+  weightGrams: i.weightGrams,
   product: {
     id: i.productId,
     name: i.name || 'Item no longer sold',

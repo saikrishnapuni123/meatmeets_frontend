@@ -45,6 +45,7 @@ export interface CartItem {
   sku: string;
   product: Pick<Product, 'id' | 'name' | 'weight' | 'price' | 'imageUri'>;
   quantity: number;
+  weightGrams?: number;
   /** Why this can't be ordered right now, such as "Only 2 left". */
   problem?: string;
 }

@@ -18,6 +18,21 @@ export const getStyles = (theme: AppTheme) =>
       paddingBottom: inset.md,
       borderBottomWidth: borderWidth.thin,
     },
+    location: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      marginRight: 12,
+    },
+    locationText: {
+      flex: 1,
+    },
+    finding: {
+      paddingHorizontal: screenPadding.horizontal,
+      marginTop: inset.xl,
+      gap: inset.base,
+    },
     logoText: {
       fontFamily: fontFamily.black,
       fontSize: 24,

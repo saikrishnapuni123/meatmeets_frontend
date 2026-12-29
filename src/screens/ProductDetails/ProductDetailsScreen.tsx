@@ -268,7 +268,8 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
 
           <View style={[styles.divider, { backgroundColor: theme.colors.border }]} />
 
-          {/* Expandable Nutritional Info Accordion */}
+          {/* Expandable Nutritional Info Accordion, for items that have it */}
+          {product.nutritionalInfo ? (
           <TouchableOpacity
             style={styles.nutritionHeader}
             onPress={toggleNutrition}
@@ -283,28 +284,29 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
               color={theme.colors.textPrimary}
             />
           </TouchableOpacity>
+          ) : null}
 
-          {isNutritionExpanded && (
+          {product.nutritionalInfo && isNutritionExpanded && (
             <View style={styles.nutritionContent}>
               <View style={styles.nutritionItem}>
                 <Typography variant="caption" color="textSecondary">Protein</Typography>
                 <Typography variant="body" color="textPrimary" style={styles.nutritionVal}>
-                  {product.nutritionalInfo?.protein ?? 22}g
+                  {product.nutritionalInfo.protein}g
                 </Typography>
               </View>
               <View style={styles.nutritionItem}>
                 <Typography variant="caption" color="textSecondary">Fat</Typography>
                 <Typography variant="body" color="textPrimary" style={styles.nutritionVal}>
-                  {product.nutritionalInfo?.fat ?? 14}g
+                  {product.nutritionalInfo.fat}g
                 </Typography>
               </View>
               <View style={styles.nutritionItem}>
                 <Typography variant="caption" color="textSecondary">Energy</Typography>
                 <Typography variant="body" color="textPrimary" style={styles.nutritionVal}>
-                  {product.nutritionalInfo?.calories ?? 198} kcal
+                  {product.nutritionalInfo.calories} kcal
                 </Typography>
               </View>
-              {product.nutritionalInfo?.carbohydrates !== undefined && (
+              {product.nutritionalInfo.carbohydrates !== undefined && (
                 <View style={styles.nutritionItem}>
                   <Typography variant="caption" color="textSecondary">Carbs</Typography>
                   <Typography variant="body" color="textPrimary" style={styles.nutritionVal}>

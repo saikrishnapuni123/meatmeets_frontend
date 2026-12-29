@@ -7,84 +7,74 @@ import { useTheme } from '../../themes/ThemeContext';
 import { borderRadius, borderWidth } from '../../tokens/shape';
 import { spacing } from '../../tokens/spacing';
 
-export interface CartProductType {
-  id: string;
-  name: string;
-  weight: string;
-  price: number;
-  imageUri?: string;
-}
-
-export interface CartItemType {
+export interface CartPack {
   sku: string;
-  product: CartProductType;
+  product: { name: string; weight: string; price: number; imageUri?: string };
   quantity: number;
   problem?: string;
 }
 
 export interface CartItemProps {
-  item: CartItemType;
+  /** The pack sizes of one product. */
+  packs: CartPack[];
+  /** Such as "750g · ₹900". */
+  summary: string;
   onQuantityChange: (sku: string, quantity: number) => void;
-  onRemove: (sku: string) => void;
+  onRemove: () => void;
 }
 
+/** One product in the cart, with a stepper for each pack size. */
 export const CartItem: React.FC<CartItemProps> = ({
-  item,
+  packs,
+  summary,
   onQuantityChange,
   onRemove,
 }) => {
   const { theme } = useTheme();
-  const { sku, product, quantity, problem } = item;
+  const { name, imageUri } = packs[0].product;
 
   return (
     <View style={[styles.container, { borderBottomColor: theme.colors.border }]}>
-      {/* Row: image | details | actions */}
       <View style={styles.row}>
-
-        {/* Product Image — fixed size, no flex */}
-        <View style={[styles.imageBadge, { backgroundColor: theme.colors.surfaceAlt }]}>
-          {product.imageUri ? (
-            <Image source={{ uri: product.imageUri }} style={styles.image} resizeMode="cover" />
+        <View style={[styles.image, { backgroundColor: theme.colors.surfaceAlt }]}>
+          {imageUri ? (
+            <Image source={{ uri: imageUri }} style={styles.image} resizeMode="cover" />
           ) : (
             <Typography style={styles.emoji}>🥩</Typography>
           )}
         </View>
-
-        {/* Product name / weight / price — flex:1 so it takes remaining space */}
         <View style={styles.details}>
-          <Typography variant="bodySmall" style={styles.name} numberOfLines={1}>
-            {product.name}
+          <Typography variant="body" style={styles.bold}>
+            {name}
           </Typography>
-          <Typography variant="caption" color="textSecondary" style={styles.weight}>
-            {product.weight}
-          </Typography>
-          <Typography variant="bodySmall" color={problem ? 'error' : 'primary'} style={styles.price}>
-            {problem ?? `₹${Math.round(product.price * quantity)}`}
+          <Typography variant="bodySmall" color="primary" style={styles.bold}>
+            {summary}
           </Typography>
         </View>
+        <TouchableOpacity
+          onPress={onRemove}
+          accessibilityRole="button"
+          accessibilityLabel={`Remove ${name}`}
+          hitSlop={12}
+        >
+          <Ionicons name="trash-outline" size={18} color={theme.colors.textSecondary} />
+        </TouchableOpacity>
+      </View>
 
-        {/* Actions column — fixed width, no flex, no shrink */}
-        <View style={styles.actions}>
-          {/* Trash button aligned to the right */}
-          <TouchableOpacity
-            onPress={() => onRemove(sku)}
-            style={styles.removeBtn}
-            activeOpacity={0.7}
-            hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-          >
-            <Ionicons name="trash-outline" size={16} color={theme.colors.textDisabled} />
-          </TouchableOpacity>
-
-          {/* Quantity selector */}
+      {packs.map(({ sku, product, quantity, problem }) => (
+        <View key={sku} style={styles.row}>
+          <Typography variant="bodySmall" color={problem ? 'error' : 'textSecondary'} style={styles.pack}>
+            {product.weight} pack · {problem ?? `₹${Math.round(product.price)}`}
+          </Typography>
           <QuantitySelector
             quantity={quantity}
             onIncrement={() => onQuantityChange(sku, quantity + 1)}
             onDecrement={() => onQuantityChange(sku, quantity - 1)}
             size="small"
-            style={styles.qty}
+            style={styles.stepper}
           />
         </View>
-      </View>
+      ))}
     </View>
   );
 };
@@ -92,60 +82,34 @@ export const CartItem: React.FC<CartItemProps> = ({
 const styles = StyleSheet.create({
   container: {
     borderBottomWidth: borderWidth.thin,
+    paddingVertical: spacing[4],
+    gap: spacing[3],
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 14,
-  },
-  imageBadge: {
-    width: 52,
-    height: 52,
-    borderRadius: borderRadius.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  emoji: {
-    fontSize: 28,
   },
   image: {
     width: 52,
     height: 52,
     borderRadius: borderRadius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emoji: {
+    fontSize: 28,
   },
   details: {
     flex: 1,
-    minWidth: 0,           // allows text to truncate instead of pushing siblings
-    marginLeft: spacing[3],
-    marginRight: spacing[2],
+    marginHorizontal: spacing[3],
   },
-  name: {
+  bold: {
     fontWeight: '700',
   },
-  weight: {
-    marginTop: 2,
+  pack: {
+    flex: 1,
   },
-  price: {
-    marginTop: 4,
-    fontWeight: '700',
-    fontSize: 14,
-  },
-  actions: {
-    // Fixed width so it never shrinks or grows
-    width: 92,
-    flexShrink: 0,
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-    alignSelf: 'stretch',   // stretch to full row height
-    paddingVertical: 2,
-  },
-  removeBtn: {
-    alignSelf: 'flex-end',
-  },
-  qty: {
-    // width is constrained by the actions container (92px)
-    alignSelf: 'flex-end',
-    width: 88,
+  stepper: {
+    width: 96,
   },
 });

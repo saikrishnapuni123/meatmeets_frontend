@@ -26,12 +26,11 @@ export interface OrderStatusStepperProps {
   style?: StyleProp<ViewStyle>;
 }
 
-const STEPS: { status: OrderStatus; label: string; desc: string }[] = [
-  { status: 'pending', label: 'Order Placed', desc: 'Waiting for merchant acceptance' },
-  { status: 'confirmed', label: 'Accepted', desc: 'Butcher has accepted the order' },
-  { status: 'packed', label: 'Packed', desc: 'Insulated packaging with dry ice' },
-  { status: 'out_for_delivery', label: 'Out for Delivery', desc: 'Rider is on the way' },
-  { status: 'delivered', label: 'Delivered', desc: 'Arrived at your doorstep' },
+const STEPS: { status: OrderStatus; label: string }[] = [
+  { status: 'confirmed', label: 'Order Placed' },
+  { status: 'packed', label: 'Packed' },
+  { status: 'out_for_delivery', label: 'Out for Delivery' },
+  { status: 'delivered', label: 'Delivered' },
 ];
 
 export const OrderStatusStepper: React.FC<OrderStatusStepperProps> = ({
@@ -43,7 +42,8 @@ export const OrderStatusStepper: React.FC<OrderStatusStepperProps> = ({
   const { theme } = useTheme();
 
   // Find index of current status in steps
-  const currentIdx = STEPS.findIndex((s) => s.status === currentStatus);
+  const currentIdx =
+    currentStatus === 'pending' ? 0 : STEPS.findIndex((s) => s.status === currentStatus);
   const isCancelled = currentStatus === 'cancelled';
 
   const getStepTime = (status: OrderStatus) => {
@@ -119,13 +119,8 @@ export const OrderStatusStepper: React.FC<OrderStatusStepperProps> = ({
               >
                 {step.label}
               </Typography>
-              {isVertical && (
-                <Typography variant="caption" color="textSecondary" style={{ marginTop: 2 }}>
-                  {step.desc}
-                </Typography>
-              )}
               {getStepTime(step.status) ? (
-                <Typography variant="caption" color="primary" style={{ marginTop: 2, fontSize: 10 }}>
+                <Typography variant="caption" color="textSecondary" style={{ marginTop: 2 }}>
                   {getStepTime(step.status)}
                 </Typography>
               ) : null}

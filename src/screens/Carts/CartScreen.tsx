@@ -22,6 +22,7 @@ import {
   EmptyState,
   Skeleton,
 } from '../../design-system/components';
+import { groupByProduct, totalPrice, totalWeight } from '../../services/groupByProduct';
 import { getStyles } from './CartScreen.styles';
 import { fontSize } from '../../design-system/tokens/typography';
 
@@ -57,7 +58,7 @@ export default function CartScreen() {
   };
   const handleQuantityChange = (sku: string, quantity: number) =>
     whileUpdating(updateCartQuantity(sku, quantity));
-  const handleRemove = (sku: string) => whileUpdating(removeFromCart(sku));
+  const handleRemove = (skus: string[]) => whileUpdating(Promise.all(skus.map(removeFromCart)));
   const handleRemoveCoupon = () => whileUpdating(removeCoupon());
 
   const handleApplyCoupon = async () => {
@@ -79,7 +80,8 @@ export default function CartScreen() {
     }
   };
 
-  const totalItemCount = cart.reduce((acc, item) => acc + item.quantity, 0);
+  const products = groupByProduct(cart);
+  const totalItemCount = products.length;
 
   // ── Navigation ────────────────────────────────
   const handleProceedToCheckout = () => navigation.navigate('Checkout');
@@ -156,12 +158,13 @@ export default function CartScreen() {
       >
         {/* Cart Items List */}
         <View style={styles.itemsList}>
-          {cart.map((item) => (
+          {products.map((packs) => (
             <CartItem
-              key={item.sku}
-              item={item}
+              key={packs[0].product.id}
+              packs={packs}
+              summary={`${totalWeight(packs)} · ₹${Math.round(totalPrice(packs))}`}
               onQuantityChange={handleQuantityChange}
-              onRemove={handleRemove}
+              onRemove={() => handleRemove(packs.map((p) => p.sku))}
             />
           ))}
         </View>

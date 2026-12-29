@@ -9,16 +9,16 @@ export type DeliveryArea =
   | { status: 'locating' }
   | { status: 'checking'; pincode: string }
   | { status: 'unknown'; message: string }
-  | { status: 'served' | 'not_served'; pincode: string };
+  | { status: 'served' | 'not_served'; pincode: string; name: string };
 
 async function currentPincode() {
   const { granted } = await Location.requestForegroundPermissionsAsync();
-  if (!granted) throw new Error('Location is turned off for MeatMeets. Enter your pincode instead.');
+  if (!granted) throw new Error('Location is turned off for MeatMeets. Choose your area or pincode instead.');
   const position =
     (await Location.getLastKnownPositionAsync({ maxAge: 10 * 60 * 1000 })) ??
     (await Location.getCurrentPositionAsync());
   const [place] = await Location.reverseGeocodeAsync(position.coords);
-  if (!place?.postalCode) throw new Error("We couldn't find your pincode. Please enter it.");
+  if (!place?.postalCode) throw new Error("We couldn't find your pincode. Please choose your area.");
   return place.postalCode.replace(/\s/g, '');
 }
 
@@ -40,14 +40,14 @@ export function useDeliveryArea() {
         status: 'unknown',
         message: e.message?.includes('incode')
           ? e.message
-          : "We couldn't find your location. Please enter your pincode.",
+          : "We couldn't find your location. Please choose your area or pincode.",
       });
       return;
     }
     show({ status: 'checking', pincode });
     try {
       const { data } = await apiClient.get(`/delivery/${pincode}`);
-      show({ status: data.serviceable ? 'served' : 'not_served', pincode });
+      show({ status: data.serviceable ? 'served' : 'not_served', pincode, name: data.area });
     } catch {
       show({ status: 'unknown', message: "We couldn't check your pincode. Please try again." });
     }

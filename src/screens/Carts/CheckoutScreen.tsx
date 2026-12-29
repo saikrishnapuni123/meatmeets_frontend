@@ -20,6 +20,8 @@ import {
   StackScreenHeader,
   ConfirmDialog,
 } from '../../design-system/components';
+import { apiClient } from '../../services/apiClient';
+import { groupByProduct, totalPrice, totalWeight } from '../../services/groupByProduct';
 import { getStyles } from './CheckoutScreen.styles';
 import { fontSize } from '../../design-system/tokens/typography';
 
@@ -40,6 +42,17 @@ export default function CheckoutScreen({ navigation }: Props) {
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
   const [orderError, setOrderError] = useState('');
 
+  // Until this loads, no address is marked. The server still refuses one it can't deliver to.
+  const [servedPincodes, setServedPincodes] = useState<string[]>([]);
+  useEffect(() => {
+    apiClient.get('/delivery').then(
+      (res) => setServedPincodes(res.data.map((a: { pincode: string }) => a.pincode)),
+      () => {}
+    );
+  }, []);
+  const isServed = (pincode: string) =>
+    !servedPincodes.length || servedPincodes.includes(pincode);
+
   // Modals
   const [confirmVisible, setConfirmVisible] = useState(false);
   const [showAddressModal, setShowAddressModal] = useState(false);
@@ -57,7 +70,9 @@ export default function CheckoutScreen({ navigation }: Props) {
     });
   }, [addresses]);
 
+  const products = groupByProduct(cart);
   const selectedAddress = addresses.find((a) => a.id === selectedAddressId);
+  const isBlocked = !!selectedAddress && !isServed(selectedAddress.pincode);
 
   const handleReview = () => {
     setOrderError(selectedAddress ? '' : 'Please select a delivery address.');
@@ -114,6 +129,11 @@ export default function CheckoutScreen({ navigation }: Props) {
                 <Typography variant="bodySmall" color="textSecondary">
                   {selectedAddress.addressLine1}, {selectedAddress.city} - {selectedAddress.pincode}
                 </Typography>
+                {isBlocked ? (
+                  <Typography variant="bodySmall" color="error">
+                    Not delivering here. Please change the address.
+                  </Typography>
+                ) : null}
               </View>
               <Button
                 title="Change"
@@ -138,13 +158,14 @@ export default function CheckoutScreen({ navigation }: Props) {
           <Typography variant="h3" style={{ marginBottom: 12 }}>
             Order Summary
           </Typography>
-          {cart.map((item) => (
-            <View key={item.sku} style={styles.orderSummaryRow}>
+          {products.map((packs) => (
+            <View key={packs[0].product.id} style={styles.orderSummaryRow}>
               <Typography variant="bodySmall" color="textSecondary" style={{ flex: 1 }}>
-                {item.product.name} <Typography variant="caption" color="textSecondary">({item.product.weight})</Typography> × {item.quantity}
+                {packs[0].product.name}, {totalWeight(packs)} (
+                {packs.map((p) => `${p.quantity} × ${p.product.weight}`).join(' + ')})
               </Typography>
               <Typography variant="bodySmall" style={{ fontWeight: '600' }}>
-                ₹{Math.round(item.product.price * item.quantity)}
+                ₹{Math.round(totalPrice(packs))}
               </Typography>
             </View>
           ))}
@@ -154,7 +175,7 @@ export default function CheckoutScreen({ navigation }: Props) {
         <View style={styles.priceSummaryContainer}>
           <PriceSummaryCard
             bill={bill}
-            itemCount={cart.reduce((sum, item) => sum + item.quantity, 0)}
+            itemCount={products.length}
           />
         </View>
 
@@ -194,7 +215,7 @@ export default function CheckoutScreen({ navigation }: Props) {
         <Button
           title={isPlacingOrder ? 'Processing...' : `Place Order  ₹${Math.round(bill.total)}`}
           onPress={handleReview}
-          disabled={isPlacingOrder}
+          disabled={isPlacingOrder || isBlocked}
           loading={isPlacingOrder}
           style={styles.payBtn}
         />
@@ -239,6 +260,7 @@ export default function CheckoutScreen({ navigation }: Props) {
                 <TouchableOpacity
                   onPress={() => {
                     setSelectedAddressId(item.id);
+                    setOrderError('');
                     setShowAddressModal(false);
                   }}
                   style={styles.addressSelectItem}
@@ -256,6 +278,11 @@ export default function CheckoutScreen({ navigation }: Props) {
                     <Typography variant="bodySmall" color="textSecondary">
                       {item.addressLine1}, {item.city} - {item.pincode}
                     </Typography>
+                    {isServed(item.pincode) ? null : (
+                      <Typography variant="bodySmall" color="error">
+                        Not delivering here
+                      </Typography>
+                    )}
                   </View>
                 </TouchableOpacity>
               )}

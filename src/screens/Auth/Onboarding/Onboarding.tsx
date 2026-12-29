@@ -93,7 +93,7 @@ export default function OnboardingScreen() {
     {
       id: '3',
       title: 'Delivered to your door',
-      subtitle: 'Insulated, temperature-controlled delivery to keep the meat fresh and ready to cook.',
+      subtitle: 'Cut fresh and brought to your home every Sunday.',
       image: require('../../../../assets/onboarding/onboarding_delivery.png'),
     },
   ];

@@ -6,6 +6,8 @@ import React, { useState } from 'react';
 import {
   View,
   ScrollView,
+  TouchableOpacity,
+  ActivityIndicator,
   StatusBar,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -21,10 +23,12 @@ import {
   IconButton,
   Button,
   Link,
+  EmptyState,
 } from '../../design-system/components';
 import { HomeStackParamList } from '../../navigation/types';
 import { useDeliveryArea } from '../../hooks/useDeliveryArea';
-import { DeliveryAreaPicker } from './DeliveryAreaPicker';
+import { groupByProduct } from '../../services/groupByProduct';
+import { LocationPicker } from './LocationPicker';
 import { getStyles } from './HomeScreen.styles';
 
 const greeting = () => {
@@ -38,15 +42,15 @@ export default function HomeScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<HomeStackParamList>>();
   const { products, productsLoading, refreshProducts, cart, addToCart, updateCartQuantity, user } = useApp();
   const { area, checkPincode, checkLocation } = useDeliveryArea();
-  const [isChangingArea, setIsChangingArea] = useState(false);
+  const [isPicking, setIsPicking] = useState(false);
 
   const checkArea = (check: () => void) => {
-    setIsChangingArea(false);
+    setIsPicking(false);
     check();
   };
 
   // ── Helper counts ─────────────────────────────
-  const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const cartItemCount = groupByProduct(cart).length;
 
   // ── Navigation helpers ────────────────────────
   const handleProductPress = (id: string) => {
@@ -59,9 +63,27 @@ export default function HomeScreen() {
 
       {/* Header bar */}
       <View style={[styles.header, { borderBottomColor: theme.colors.border }]}>
-        <Typography variant="h1" color="primary">
-          MeatMeets
-        </Typography>
+        <TouchableOpacity
+          style={styles.location}
+          onPress={() => setIsPicking(true)}
+          accessibilityRole="button"
+          accessibilityLabel="Change delivery location"
+        >
+          <Ionicons name="location" size={26} color={theme.colors.primary} />
+          <View style={styles.locationText}>
+            <Typography variant="h4" numberOfLines={1}>
+              {'name' in area ? area.name : 'Select a location'}
+            </Typography>
+            <Typography variant="caption" color="textSecondary" numberOfLines={1}>
+              {area.status === 'served'
+                ? `Hyderabad ${area.pincode}`
+                : area.status === 'not_served'
+                  ? 'Not delivering here yet'
+                  : 'Tap to choose your area'}
+            </Typography>
+          </View>
+          <Ionicons name="chevron-down" size={18} color={theme.colors.textPrimary} />
+        </TouchableOpacity>
 
         <View style={styles.headerRight}>
           {/* Cart Button */}
@@ -86,28 +108,46 @@ export default function HomeScreen() {
           <Typography variant="body" color="textSecondary" style={styles.greetingSubtitle}>
             Fresh mutton, delivered every Sunday.
           </Typography>
-          {area.status === 'served' ? (
-            <Typography variant="bodySmall" color="textSecondary" style={styles.greetingSubtitle}>
-              Delivering to {area.pincode}{' '}
-              <Link variant="bodySmall" onPress={() => setIsChangingArea(!isChangingArea)}>
-                {isChangingArea ? 'Cancel' : 'Change'}
-              </Link>
-            </Typography>
-          ) : null}
         </View>
 
-        {area.status === 'served' && !isChangingArea ? (
+        {area.status === 'served' ? (
           <View style={styles.sectionHeader}>
             <Typography style={styles.sectionTitle}>Our Mutton Cuts</Typography>
           </View>
         ) : null}
 
-        {area.status !== 'served' || isChangingArea ? (
-          <DeliveryAreaPicker
-            area={area}
-            onPincode={(pincode) => checkArea(() => checkPincode(pincode))}
-            onUseLocation={() => checkArea(checkLocation)}
-          />
+        {area.status === 'locating' || area.status === 'checking' ? (
+          <View style={styles.finding}>
+            <ActivityIndicator size="large" color={theme.colors.primary} />
+            <Typography variant="body" color="textSecondary" align="center">
+              {area.status === 'locating' ? 'Finding your location…' : 'Checking if we deliver to you…'}
+            </Typography>
+            <Link variant="label" align="center" onPress={() => setIsPicking(true)}>
+              Choose location manually
+            </Link>
+          </View>
+        ) : area.status !== 'served' ? (
+          <View style={styles.finding}>
+            <EmptyState
+              emoji="📍"
+              title={
+                area.status === 'unknown'
+                  ? 'Where should we deliver?'
+                  : 'Currently not delivering to this location'
+              }
+              subtitle={
+                area.status === 'unknown'
+                  ? area.message
+                  : `We're not in ${area.pincode} yet. You can choose another location.`
+              }
+            />
+            <Button title="Use Current Location" onPress={() => checkArea(checkLocation)} />
+            <Button
+              title="Choose Location Manually"
+              variant="outline"
+              onPress={() => setIsPicking(true)}
+            />
+          </View>
         ) : productsLoading ? (
           <View style={styles.gridContainer}>
             {[1, 2, 3, 4].map((i) => (
@@ -136,6 +176,13 @@ export default function HomeScreen() {
           </View>
         )}
       </ScrollView>
+
+      <LocationPicker
+        visible={isPicking}
+        onClose={() => setIsPicking(false)}
+        onPincode={(pincode) => checkArea(() => checkPincode(pincode))}
+        onUseLocation={() => checkArea(checkLocation)}
+      />
     </View>
   );
 }

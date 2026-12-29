@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, TextProps, StyleProp, TextStyle } from 'react-native';
+import { Platform, Text, TextProps, StyleProp, TextStyle } from 'react-native';
 import { useTheme } from '../../themes/ThemeContext';
 import { textStyles } from '../../tokens/typography';
 
@@ -10,6 +10,12 @@ export interface TypographyProps extends TextProps {
   style?: StyleProp<TextStyle>;
   children?: React.ReactNode;
 }
+
+/**
+ * Some Android phones draw text slightly wider than it was measured, and the last letter or word
+ * drops to a second line nobody sees. A space at the end gives it room and isn't visible.
+ */
+const ROOM = Platform.OS === 'android' ? ' ' : null;
 
 export const Typography: React.FC<TypographyProps> = ({
   variant = 'body',
@@ -41,6 +47,7 @@ export const Typography: React.FC<TypographyProps> = ({
       {...props}
     >
       {children}
+      {ROOM}
     </Text>
   );
 };
