@@ -33,6 +33,7 @@ import {
   EmptyState,
   ConfirmDialog,
 } from '../../design-system/components';
+import { SundayNotice } from '../../components/SundayNotice';
 import { HomeStackParamList } from '../../navigation/types';
 import { getStyles } from './ProductDetailsScreen.styles';
 
@@ -232,7 +233,7 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
             {product.name}
           </Typography>
 
-          {/* Rating row removed */}
+          <SundayNotice />
 
           <View style={[styles.divider, { backgroundColor: theme.colors.border }]} />
 

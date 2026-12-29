@@ -55,7 +55,7 @@ export default function OrderSuccessScreen({ route, navigation }: Props) {
         {deliveryDay ? (
           <View style={styles.detailRow}>
             <Typography variant="bodySmall" color="textSecondary">
-              Arrives on
+              Expected delivery
             </Typography>
             <Typography variant="bodySmall" style={{ fontWeight: 'bold' }}>
               {deliveryDay}

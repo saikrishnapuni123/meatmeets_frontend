@@ -99,7 +99,7 @@ export const PriceSummaryCard: React.FC<PriceSummaryCardProps> = ({ bill, itemCo
       ) : null}
       {bill.deliveryDay ? (
         <Typography variant="bodySmall" color="textSecondary" style={{ marginTop: spacing[1.5] }}>
-          Arrives on {bill.deliveryDay}
+          Expected delivery: {bill.deliveryDay}
         </Typography>
       ) : null}
     </Card>

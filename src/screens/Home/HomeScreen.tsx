@@ -28,6 +28,7 @@ import {
 import { HomeStackParamList } from '../../navigation/types';
 import { useDeliveryArea } from '../../hooks/useDeliveryArea';
 import { groupByProduct } from '../../services/groupByProduct';
+import { SundayNotice } from '../../components/SundayNotice';
 import { LocationPicker } from './LocationPicker';
 import { getStyles } from './HomeScreen.styles';
 
@@ -106,8 +107,9 @@ export default function HomeScreen() {
             {greeting()}, {user?.name || 'there'} 👋
           </Typography>
           <Typography variant="body" color="textSecondary" style={styles.greetingSubtitle}>
-            Fresh mutton, delivered every Sunday.
+            Fresh mutton for your Sunday.
           </Typography>
+          <SundayNotice />
         </View>
 
         {area.status === 'served' ? (

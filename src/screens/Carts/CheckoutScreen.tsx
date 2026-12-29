@@ -22,6 +22,7 @@ import {
 } from '../../design-system/components';
 import { apiClient } from '../../services/apiClient';
 import { groupByProduct, totalPrice, totalWeight } from '../../services/groupByProduct';
+import { SundayNotice } from '../../components/SundayNotice';
 import { getStyles } from './CheckoutScreen.styles';
 import { fontSize } from '../../design-system/tokens/typography';
 
@@ -97,6 +98,8 @@ export default function CheckoutScreen({ navigation }: Props) {
       <StackScreenHeader title="Checkout" />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <SundayNotice />
+
         {/* Delivery Address Section */}
         <Card style={styles.sectionCard} elevation="none">
           <View style={styles.sectionHeader}>
@@ -226,7 +229,7 @@ export default function CheckoutScreen({ navigation }: Props) {
         title="Place This Order?"
         message={[
           `Pay ₹${Math.round(bill.total)} in cash on delivery.`,
-          bill.deliveryDay && `Arrives on ${bill.deliveryDay}.`,
+          bill.deliveryDay && `Expected delivery: ${bill.deliveryDay}.`,
           selectedAddress && `To ${selectedAddress.addressLine1}, ${selectedAddress.pincode}.`,
         ]
           .filter(Boolean)

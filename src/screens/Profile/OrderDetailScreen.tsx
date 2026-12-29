@@ -100,7 +100,7 @@ export default function OrderDetailScreen() {
               </Typography>
               {order.deliveryDay && order.status !== 'delivered' ? (
                 <Typography variant="bodySmall" color="accent" style={{ marginTop: 4 }}>
-                  Arrives on {order.deliveryDay}
+                  Expected delivery: {order.deliveryDay}
                 </Typography>
               ) : null}
             </View>

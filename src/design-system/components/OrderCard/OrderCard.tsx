@@ -23,6 +23,8 @@ export interface OrderDetailType {
   id: string;
   orderNumber: string;
   date: string;
+  /** Such as "Sunday, 3 Jan". */
+  deliveryDay?: string;
   items: OrderItem[];
   total: number;
   status: 'pending' | 'processing' | 'out_for_delivery' | 'delivered' | 'cancelled';
@@ -80,6 +82,11 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           <Typography variant="caption" color="textSecondary" style={{ marginTop: 2 }}>
             Placed on {order.date}
           </Typography>
+          {isActive && order.deliveryDay ? (
+            <Typography variant="bodySmall" color="accent" style={{ marginTop: 4 }}>
+              Expected delivery: {order.deliveryDay}
+            </Typography>
+          ) : null}
         </View>
         <Badge label={statusLabel} variant={statusVariant === 'neutral' ? 'neutral' : statusVariant} />
       </View>

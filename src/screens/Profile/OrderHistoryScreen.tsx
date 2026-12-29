@@ -139,7 +139,7 @@ export default function OrderHistoryScreen() {
           <EmptyState
             emoji="📦"
             title={activeFilter === 'All' ? 'No orders yet' : `No ${activeFilter.toLowerCase()} orders`}
-            subtitle="Looks like you haven't placed any orders in this category yet. Treat yourself to some premium steaks!"
+            subtitle="Your orders will show here."
           />
         </View>
       ) : (
@@ -153,6 +153,7 @@ export default function OrderHistoryScreen() {
               id: item.id,
               orderNumber: item.orderNumber,
               date: item.date,
+              deliveryDay: item.deliveryDay,
               total: item.total,
               status: getMappedStatus(item.status),
               cancellationReason: item.cancellationReason,
