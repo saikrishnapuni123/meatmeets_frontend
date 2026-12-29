@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { View } from 'react-native';
+import { Platform } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -11,7 +12,7 @@ import {
   SourceSans3_700Bold,
 } from '@expo-google-fonts/source-sans-3';
 
-import { ThemeProvider } from './src/design-system/themes/ThemeContext';
+import { ThemeProvider, useTheme } from './src/design-system/themes/ThemeContext';
 import { AppProvider, useApp } from './src/context/AppContext';
 import { ConfirmDialog } from './src/design-system/components';
 import RootNavigator from './src/navigation/RootNavigator';
@@ -33,6 +34,24 @@ function CartErrorDialog() {
       confirmAction={{ label: 'OK', variant: 'primary', onPress: clearCartError }}
       onDismiss={clearCartError}
     />
+  );
+}
+
+/**
+ * Keeps every screen above Android's bottom bar. The inner provider measures the space that is left,
+ * so screens don't leave room for the bar twice.
+ */
+function AboveBottomBar({ children }: { children: React.ReactNode }) {
+  const { theme } = useTheme();
+  return (
+    <SafeAreaProvider>
+      <SafeAreaView
+        edges={Platform.OS === 'android' ? ['bottom'] : []}
+        style={{ flex: 1, backgroundColor: theme.colors.surface }}
+      >
+        <SafeAreaProvider>{children}</SafeAreaProvider>
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 
@@ -60,9 +79,11 @@ export default function App() {
     <ThemeProvider>
       <AppProvider>
         <StatusBar style="auto" />
-        <NavigationContainer>
-          <RootNavigator />
-        </NavigationContainer>
+        <AboveBottomBar>
+          <NavigationContainer>
+            <RootNavigator />
+          </NavigationContainer>
+        </AboveBottomBar>
         <CartErrorDialog />
       </AppProvider>
     </ThemeProvider>

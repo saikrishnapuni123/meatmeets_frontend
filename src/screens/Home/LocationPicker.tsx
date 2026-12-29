@@ -113,7 +113,7 @@ export function LocationPicker({ visible, onClose, onPincode, onUseLocation }: P
 
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingBottom: insets.bottom + inset.xl }}
+          contentContainerStyle={{ paddingBottom: 72 }}
         >
           {row(
             'current',

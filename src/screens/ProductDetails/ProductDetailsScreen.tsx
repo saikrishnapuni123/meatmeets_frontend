@@ -16,6 +16,7 @@ import {
   Image,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { useTheme } from '../../design-system/themes/ThemeContext';
@@ -41,6 +42,7 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 export default function ProductDetailsScreen({ route, navigation }: Props) {
   const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
   const styles = getStyles(theme);
   const { products, cart, savedProducts, addToCart, updateCartQuantity, toggleFavorite } = useApp();
   const { productId } = route.params;
@@ -132,7 +134,7 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
   // ── Skeleton Loader component ────────────────
   if (isLoading) {
     return (
-      <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+      <View style={[styles.container, { backgroundColor: theme.colors.background, paddingTop: insets.top }]}>
         <View style={styles.skeletonGallery} />
         <View style={styles.skeletonDetails}>
           <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -150,11 +152,11 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+    <View style={[styles.container, { backgroundColor: theme.colors.background, paddingTop: insets.top }]}>
       <StatusBar barStyle="dark-content" backgroundColor={theme.colors.background} />
 
       {/* Floating Action Header */}
-      <View style={styles.floatingHeader}>
+      <View style={[styles.floatingHeader, { top: insets.top + 12 }]}>
         <TouchableOpacity
           onPress={() => navigation.goBack()}
           style={[styles.headerIconBtn, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}
@@ -384,12 +386,13 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
           </Typography>
         </View>
 
-        <View style={styles.actionBtnWrapper}>
+        <View>
           {cartQty > 0 ? (
             <QuantitySelector
               quantity={cartQty}
               onIncrement={() => updateCartQuantity(cartItem!.sku, cartQty + 1)}
               onDecrement={() => updateCartQuantity(cartItem!.sku, cartQty - 1)}
+              style={styles.stepper}
             />
           ) : (
             <Button

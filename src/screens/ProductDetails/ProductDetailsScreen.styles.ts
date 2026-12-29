@@ -15,7 +15,6 @@ export const getStyles = (theme: AppTheme) =>
     },
     floatingHeader: {
       position: 'absolute',
-      top: 50,
       left: screenPadding.horizontal,
       right: screenPadding.horizontal,
       flexDirection: 'row',
@@ -215,7 +214,7 @@ export const getStyles = (theme: AppTheme) =>
       bottom: 0,
       left: 0,
       right: 0,
-      height: 86,
+      height: 76,
       paddingHorizontal: screenPadding.horizontal,
       flexDirection: 'row',
       alignItems: 'center',
@@ -235,9 +234,8 @@ export const getStyles = (theme: AppTheme) =>
       fontSize: 22,
       marginTop: 2,
     },
-    actionBtnWrapper: {
-      flex: 1,
-      marginLeft: inset.xl,
+    stepper: {
+      width: 128,
     },
     qtySelector: {
       flexDirection: 'row',
@@ -262,7 +260,8 @@ export const getStyles = (theme: AppTheme) =>
       fontFamily: fontFamily.bold,
     },
     addToCartBtn: {
-      height: 50,
+      height: 44,
+      minWidth: 168,
       borderRadius: borderRadius.md,
       flexDirection: 'row',
       alignItems: 'center',

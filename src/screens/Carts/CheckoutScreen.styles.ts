@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, Platform } from 'react-native';
 import { AppTheme } from '../../design-system/themes/themes';
 import { inset, gap, screenPadding } from '../../design-system/tokens/spacing';
 import { borderRadius, borderWidth } from '../../design-system/tokens/shape';
@@ -54,7 +54,7 @@ export const getStyles = (theme: AppTheme) =>
       left: 0,
       right: 0,
       paddingTop: inset.base,
-      paddingBottom: 40,
+      paddingBottom: Platform.OS === 'ios' ? 40 : inset.base,
       paddingHorizontal: screenPadding.horizontal,
       borderTopWidth: borderWidth.thin,
     },
@@ -82,6 +82,7 @@ export const getStyles = (theme: AppTheme) =>
       borderTopLeftRadius: borderRadius.xl,
       borderTopRightRadius: borderRadius.xl,
       padding: inset.xl,
+      paddingBottom: 56,
       maxHeight: '80%',
     },
     modalHeader: {
