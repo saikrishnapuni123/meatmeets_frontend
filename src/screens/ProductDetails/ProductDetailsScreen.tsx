@@ -11,6 +11,7 @@ import {
   FlatList,
   Dimensions,
   Animated,
+  Share,
   StatusBar,
   Image,
 } from 'react-native';
@@ -29,6 +30,7 @@ import {
   WeightSelector,
   QuantitySelector,
   EmptyState,
+  ConfirmDialog,
 } from '../../design-system/components';
 import { HomeStackParamList } from '../../navigation/types';
 import { getStyles } from './ProductDetailsScreen.styles';
@@ -50,6 +52,7 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
   const [selectedWeight, setSelectedWeight] = useState<string>('500g');
   const [isNutritionExpanded, setIsNutritionExpanded] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [addedVisible, setAddedVisible] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
 
   // ── Fetch dynamic details on mount ────────────
@@ -119,12 +122,11 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
   };
 
   const handleShare = () => {
-    alert(`MeatMeets: Checkout this premium ${product.name}!`);
+    Share.share({ message: `${product.name} from MeatMeets, fresh mutton delivered on Sundays in Hyderabad.` });
   };
 
   const handleAddToCart = async () => {
-    if (await addToCart(product, 1, selectedVariant?.sku))
-      alert(`${product.name} (${selectedWeight}) added to your cart!`);
+    if (await addToCart(product, 1, selectedVariant?.sku)) setAddedVisible(true);
   };
 
   // ── Skeleton Loader component ────────────────
@@ -376,7 +378,7 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
             Total Price
           </Typography>
           <Typography variant="h2" color="textPrimary" style={styles.footerPriceVal}>
-            ₹{Math.round(currentPrice)}
+            ₹{Math.round(currentPrice * Math.max(cartQty, 1))}
           </Typography>
         </View>
 
@@ -397,6 +399,24 @@ export default function ProductDetailsScreen({ route, navigation }: Props) {
           )}
         </View>
       </View>
+
+      <ConfirmDialog
+        visible={addedVisible}
+        title="Added to Cart"
+        message={`${product.name} (${selectedWeight}) is in your cart.`}
+        iconName="checkmark-circle-outline"
+        iconVariant="success"
+        cancelAction={{ label: 'Keep Shopping', onPress: () => setAddedVisible(false) }}
+        confirmAction={{
+          label: 'View Cart',
+          variant: 'primary',
+          onPress: () => {
+            setAddedVisible(false);
+            navigation.getParent()?.navigate('CartTab');
+          },
+        }}
+        onDismiss={() => setAddedVisible(false)}
+      />
     </View>
   );
 }

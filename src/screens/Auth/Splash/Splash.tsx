@@ -104,7 +104,7 @@ export default function SplashScreen() {
 
   return (
     <View style={styles.root}>
-      <StatusBar backgroundColor={palette.brand700} barStyle="light-content" />
+      <StatusBar backgroundColor={palette.brand500} barStyle="light-content" />
 
       {/* Centre content */}
       <View style={styles.content}>
@@ -141,7 +141,7 @@ export default function SplashScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: palette.brand600,
+    backgroundColor: palette.brand500,
     alignItems: 'center',
     justifyContent: 'center',
   },

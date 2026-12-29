@@ -26,5 +26,6 @@ export * from './PriceSummaryCard';
 export * from './CartItem';
 export * from './TrackingMap';
 export * from './Header';
+export * from './Link';
 export * from './ListItem';
 export * from './ConfirmDialog';

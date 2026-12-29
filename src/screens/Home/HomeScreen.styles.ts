@@ -56,9 +56,6 @@ export const getStyles = (theme: AppTheme) =>
       fontSize: 18,
     },
     gridContainer: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      justifyContent: 'space-between',
       paddingHorizontal: screenPadding.horizontal,
     },
   });

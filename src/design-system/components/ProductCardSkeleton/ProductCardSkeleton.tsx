@@ -1,11 +1,9 @@
 import React from 'react';
-import { View, StyleSheet, Dimensions } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { Skeleton } from '../Skeleton';
 import { useTheme } from '../../themes/ThemeContext';
 import { borderRadius, borderWidth } from '../../tokens/shape';
 import { spacing } from '../../tokens/spacing';
-
-const { width } = Dimensions.get('window');
 
 export interface ProductCardSkeletonProps {
   style?: any;
@@ -48,7 +46,7 @@ export const ProductCardSkeleton: React.FC<ProductCardSkeletonProps> = ({ style 
 
 const styles = StyleSheet.create({
   card: {
-    width: (width - 48) / 2,
+    width: '100%',
     borderRadius: borderRadius.md,
     borderWidth: borderWidth.thin,
     padding: spacing[3],

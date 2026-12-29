@@ -5,19 +5,17 @@
 import React, { useState } from 'react';
 import {
   View,
-  TouchableOpacity,
   SafeAreaView,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   StatusBar,
-  Text,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { palette } from '../../../design-system/tokens/colors';
-import { Typography, Input, Button } from '../../../design-system/components';
+import { Typography, Input, Button, Link } from '../../../design-system/components';
 import { AuthStackParamList } from '../../../navigation/types';
 import { useApp } from '../../../context/AppContext';
 import { styles } from './Signup.styles';
@@ -107,7 +105,7 @@ export default function SignupScreen() {
               Create Account
             </Typography>
             <Typography variant="body" color="textSecondary" style={styles.subtitle}>
-              Sign up to enjoy hyper-fresh meats delivered in Hyderabad
+              Fresh mutton, delivered in Hyderabad every Sunday
             </Typography>
           </View>
 
@@ -204,12 +202,9 @@ export default function SignupScreen() {
           <View style={styles.footer}>
             <Typography variant="body" color="textSecondary" align="center">
               Already have an account?{' '}
-              <Text
-                style={[styles.loginBold, { color: palette.brand500 }]}
-                onPress={handleLoginRedirect}
-              >
+              <Link style={styles.loginBold} onPress={handleLoginRedirect}>
                 Login
-              </Text>
+              </Link>
             </Typography>
           </View>
         </ScrollView>

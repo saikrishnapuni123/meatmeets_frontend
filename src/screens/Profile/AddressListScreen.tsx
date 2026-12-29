@@ -131,7 +131,7 @@ export default function AddressListScreen() {
           <EmptyState
             emoji="📍"
             title="No Addresses"
-            subtitle="Add your first delivery address to get steaks delivered to your doorstep."
+            subtitle="Add your first delivery address to get fresh mutton at your doorstep."
           />
         </View>
       ) : (

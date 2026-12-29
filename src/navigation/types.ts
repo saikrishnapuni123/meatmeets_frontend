@@ -23,7 +23,7 @@ export type HomeStackParamList = {
 export type CartStackParamList = {
   Cart: undefined;
   Checkout: undefined;
-  OrderSuccess: { orderId: string; orderNumber: string };
+  OrderSuccess: { orderId: string; orderNumber: string; deliveryDay?: string };
 };
 
 export type ProfileStackParamList = {

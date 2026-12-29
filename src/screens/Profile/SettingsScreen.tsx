@@ -26,7 +26,18 @@ import { palette } from '../../design-system/tokens/colors';
 export default function SettingsScreen() {
   const { theme, toggleTheme } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<ProfileStackParamList>>();
-  const { logout } = useApp();
+  const { deleteAccount } = useApp();
+  const [deleteVisible, setDeleteVisible] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+
+  const handleDelete = async () => {
+    setDeleteVisible(false);
+    try {
+      await deleteAccount();
+    } catch (e: any) {
+      setDeleteError(e.message);
+    }
+  };
 
   const [pushEnabled, setPushEnabled] = useState(true);
   const [pushInfoVisible, setPushInfoVisible] = useState(false);
@@ -136,14 +147,25 @@ export default function SettingsScreen() {
           />
         </Card>
 
-        {/* Account Actions Removed */}
+        {/* SECTION: Account */}
+        <Typography variant="overline" color="textSecondary" style={styles.sectionLabel}>
+          Account
+        </Typography>
+        <Card style={styles.groupCard} elevation="xs">
+          <ListItem
+            title="Delete Account"
+            iconName="trash-outline"
+            isDestructive
+            onPress={() => setDeleteVisible(true)}
+          />
+        </Card>
       </ScrollView>
 
       {/* Push notification info dialog */}
       <ConfirmDialog
         visible={pushInfoVisible}
         title="Push Notifications"
-        message="Push notification permission request is simulated. Real notifications require production Expo client setup."
+        message="Order updates by notification are coming soon. Until then, you can follow your order in My Orders."
         iconName="notifications-outline"
         iconVariant="info"
         confirmAction={{
@@ -154,7 +176,26 @@ export default function SettingsScreen() {
         onDismiss={() => setPushInfoVisible(false)}
       />
 
-      {/* Delete account confirm dialog removed */}
+      <ConfirmDialog
+        visible={deleteVisible}
+        title="Delete Account?"
+        message="Your profile, addresses and cart will be deleted for good. This can't be undone."
+        iconName="trash-outline"
+        iconVariant="danger"
+        cancelAction={{ label: 'Keep It', onPress: () => setDeleteVisible(false) }}
+        confirmAction={{ label: 'Delete', variant: 'danger', onPress: handleDelete }}
+        onDismiss={() => setDeleteVisible(false)}
+      />
+
+      <ConfirmDialog
+        visible={!!deleteError}
+        title="Account Not Deleted"
+        message={deleteError}
+        iconName="alert-circle-outline"
+        iconVariant="danger"
+        confirmAction={{ label: 'OK', variant: 'primary', onPress: () => setDeleteError('') }}
+        onDismiss={() => setDeleteError('')}
+      />
 
       {/* Link error dialog */}
       <ConfirmDialog

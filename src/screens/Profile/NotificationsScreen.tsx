@@ -2,7 +2,6 @@ import React, { useMemo, useEffect, useRef } from 'react';
 import {
   View,
   SectionList,
-  TouchableOpacity,
   StyleSheet,
   Animated,
 } from 'react-native';
@@ -15,6 +14,7 @@ import { useApp, Notification } from '../../context/AppContext';
 import {
   NotificationItem,
   NotificationType,
+  Link,
   Typography,
   EmptyState,
   Badge,
@@ -105,14 +105,9 @@ export default function NotificationsScreen() {
         }
         rightComponent={
           unreadCount > 0 ? (
-            <TouchableOpacity
-              activeOpacity={0.7}
-              onPress={markAllNotificationsRead}
-            >
-              <Typography variant="bodySmall" color="primary" style={{ fontWeight: '600' }}>
-                Mark all read
-              </Typography>
-            </TouchableOpacity>
+            <Link variant="bodySmall" style={{ fontWeight: '600' }} onPress={markAllNotificationsRead}>
+              Mark all read
+            </Link>
           ) : undefined
         }
       />

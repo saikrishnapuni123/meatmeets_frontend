@@ -14,7 +14,7 @@ export default function OrderSuccessScreen({ route, navigation }: Props) {
   const { theme } = useTheme();
   const styles = getStyles(theme);
 
-  const { orderId, orderNumber } = route.params;
+  const { orderId, orderNumber, deliveryDay } = route.params;
 
   const parent = navigation.getParent();
 
@@ -39,7 +39,7 @@ export default function OrderSuccessScreen({ route, navigation }: Props) {
         Order Placed!
       </Typography>
       <Typography variant="body" color="textSecondary" style={styles.subtitle}>
-        Thank you for your purchase. Your premium cuts are being prepared.
+        Thank you! We'll cut your mutton fresh and bring it to your door.
       </Typography>
 
       {/* Details Card */}
@@ -52,6 +52,16 @@ export default function OrderSuccessScreen({ route, navigation }: Props) {
             {orderNumber}
           </Typography>
         </View>
+        {deliveryDay ? (
+          <View style={styles.detailRow}>
+            <Typography variant="bodySmall" color="textSecondary">
+              Arrives on
+            </Typography>
+            <Typography variant="bodySmall" style={{ fontWeight: 'bold' }}>
+              {deliveryDay}
+            </Typography>
+          </View>
+        ) : null}
       </Card>
 
       {/* Actions */}

@@ -4,29 +4,29 @@
 // ─────────────────────────────────────────────
 
 export const palette = {
-  // Brand — deep butcher's red, not generic crimson
-  brand50: '#FFF0F0',
-  brand100: '#FFD6D6',
-  brand200: '#FFB3B3',
-  brand300: '#FF7F7F',
-  brand400: '#E84545',
-  brand500: '#C8201E', // Primary — confident, appetising red
-  brand600: '#A51715',
-  brand700: '#7E100E',
-  brand800: '#550B09',
-  brand900: '#2E0504',
+  // Brand — burgundy
+  brand50: '#FAF0F0',
+  brand100: '#F2DCDC',
+  brand200: '#E0B4B4',
+  brand300: '#D08A8B',
+  brand400: '#A83A3C',
+  brand500: '#7E0809', // Primary buttons
+  brand600: '#690607',
+  brand700: '#530405',
+  brand800: '#3C0304',
+  brand900: '#250202',
 
-  // Accent — warm butcher's paper gold
-  accent50: '#FFF8E7',
-  accent100: '#FFEDB8',
-  accent200: '#FFD96B',
-  accent300: '#FFC325',
-  accent400: '#E8A800',
-  accent500: '#C98F00', // Used for highlights, ratings, CTAs
+  // Accent — deep gold
+  accent50: '#FAF5EA',
+  accent100: '#F1E5CB',
+  accent200: '#DFC691',
+  accent300: '#C9A25A',
+  accent400: '#A77B2E', // Hover, which on a phone means pressed
+  accent500: '#805B18', // Secondary buttons and links
 
   // Neutrals — warm-tinted, not cold grays
   neutral0: '#FFFFFF',
-  neutral50: '#FAF8F6', // Warm white background
+  neutral50: '#F8F5EF', // Background
   neutral100: '#F2EEEA',
   neutral200: '#E4DDD6',
   neutral300: '#CEC4BB',

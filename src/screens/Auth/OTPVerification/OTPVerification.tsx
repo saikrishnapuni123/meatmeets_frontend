@@ -5,7 +5,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   View,
-  TouchableOpacity,
   SafeAreaView,
   KeyboardAvoidingView,
   Platform,
@@ -18,7 +17,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 
 import { palette } from '../../../design-system/tokens/colors';
-import { Typography, Button, OTPInput, ConfirmDialog, IconButton } from '../../../design-system/components';
+import { Typography, Button, OTPInput, ConfirmDialog, IconButton, Link } from '../../../design-system/components';
 import { AuthStackParamList } from '../../../navigation/types';
 import { useApp } from '../../../context/AppContext';
 import { styles } from './OTPVerification.styles';
@@ -134,11 +133,9 @@ export default function OTPVerificationScreen() {
             {countdown > 0 ? (
               <Typography variant="bodySmall" color="textSecondary">Resend OTP in <Text style={[styles.timerBold, { color: palette.neutral900 }]}>{formattedTime()}</Text></Typography>
             ) : (
-              <TouchableOpacity onPress={handleResendOtp} activeOpacity={0.7} style={styles.resendBtn}>
-                <Typography variant="bodySmall" color="primary" style={styles.resendText}>
-                  Resend OTP
-                </Typography>
-              </TouchableOpacity>
+              <Link variant="bodySmall" onPress={handleResendOtp} style={[styles.resendBtn, styles.resendText]}>
+                Resend OTP
+              </Link>
             )}
           </View>
 

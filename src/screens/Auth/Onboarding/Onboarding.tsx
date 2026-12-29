@@ -8,7 +8,6 @@ import {
   Animated,
   NativeSyntheticEvent,
   NativeScrollEvent,
-  Text,
   Image,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -19,7 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { palette } from '../../../design-system/tokens/colors';
-import { Typography, Button } from '../../../design-system/components';
+import { Typography, Button, Link } from '../../../design-system/components';
 import { AuthStackParamList } from '../../../navigation/types';
 import { styles } from './Onboarding.styles';
 
@@ -124,7 +123,7 @@ export default function OnboardingScreen() {
                 resizeMode="cover"
               />
               <LinearGradient
-                colors={['transparent', 'rgba(249, 250, 251, 0.4)', palette.neutral50]}
+                colors={['transparent', `${palette.neutral50}66`, palette.neutral50]}
                 style={styles.gradientOverlay}
               />
             </View>
@@ -213,18 +212,14 @@ export default function OnboardingScreen() {
         />
 
         {currentSlide === slides.length - 1 ? (
-          <TouchableOpacity
-            style={styles.loginLink}
-            onPress={finishOnboarding}
-            activeOpacity={0.7}
-          >
+          <View style={styles.loginLink}>
             <Typography variant="bodySmall" align="center" color="textSecondary">
               Already have an account?{' '}
-              <Text style={[styles.loginBold, { color: palette.brand500 }]}>
+              <Link variant="bodySmall" style={styles.loginBold} onPress={finishOnboarding}>
                 Login
-              </Text>
+              </Link>
             </Typography>
-          </TouchableOpacity>
+          </View>
         ) : (
           <View style={styles.spacer} />
         )}

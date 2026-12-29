@@ -53,6 +53,10 @@ export interface CartItem {
 export interface Bill {
   subtotal: number;
   deliveryFee: number;
+  /** The fee before free delivery applies. */
+  standardDeliveryFee: number;
+  freeDeliveryAbove: number;
+  deliveryDay?: string;
   discount: number;
   total: number;
   couponCode?: string;
@@ -76,6 +80,7 @@ export interface Order {
   id: string;
   orderNumber: string;
   date: string;
+  deliveryDay?: string;
   items: CartItem[];
   total: number;
   subtotal: number;
@@ -120,7 +125,14 @@ export interface User {
   loggedIn: boolean;
 }
 
-const EMPTY_BILL: Bill = { subtotal: 0, deliveryFee: 0, discount: 0, total: 0 };
+const EMPTY_BILL: Bill = {
+  subtotal: 0,
+  deliveryFee: 0,
+  standardDeliveryFee: 0,
+  freeDeliveryAbove: 0,
+  discount: 0,
+  total: 0,
+};
 
 interface AppContextType {
   products: Product[];
@@ -128,6 +140,9 @@ interface AppContextType {
   refreshProducts: () => Promise<void>;
   cart: CartItem[];
   bill: Bill;
+  /** Why the last cart change failed, until the customer closes the message. */
+  cartError: string;
+  clearCartError: () => void;
   savedProducts: string[];
   orders: Order[];
   addresses: Address[];
@@ -152,6 +167,8 @@ interface AppContextType {
   sendOtp: (phone: string, type?: 'login' | 'signup') => Promise<any>;
   verifyOtp: (phone: string, otp: string, isSignup?: boolean, name?: string, email?: string) => Promise<any>;
   logout: () => Promise<void> | void;
+  /** Deletes the account and everything personal, then signs out. */
+  deleteAccount: () => Promise<void>;
   /** Replaces the cart with the items of an earlier order. */
   reorder: (orderId: string) => Promise<boolean>;
   markNotificationRead: (id: string) => void;
@@ -166,6 +183,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [productsLoading, setProductsLoading] = useState(true);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [bill, setBill] = useState<Bill>(EMPTY_BILL);
+  const [cartError, setCartError] = useState('');
   const cartQueue = useRef<Promise<unknown>>(Promise.resolve());
   const [savedProducts, setSavedProducts] = useState<string[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -329,7 +347,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     sendCart(send).then(
       () => true,
       (e) => {
-        alert(e.message);
+        setCartError(e.message);
         return false;
       }
     );
@@ -527,6 +545,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
+  const deleteAccount = async () => {
+    await apiClient.delete('/users/me');
+    await AsyncStorage.removeItem('@meatmeets/delivery_pincode');
+    await logout();
+  };
+
   const reorder = (orderId: string) => changeCart(() => apiClient.post(`/orders/${orderId}/reorder`));
 
   const markNotificationRead = (id: string) => {
@@ -551,6 +575,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         refreshProducts,
         cart,
         bill,
+        cartError,
+        clearCartError: () => setCartError(''),
         savedProducts,
         orders,
         addresses,
@@ -573,6 +599,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         sendOtp,
         verifyOtp,
         logout,
+        deleteAccount,
         reorder,
         markNotificationRead,
         markAllNotificationsRead,

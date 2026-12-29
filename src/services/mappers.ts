@@ -15,6 +15,11 @@ const dateTime = (iso: string) =>
     minute: '2-digit',
   });
 
+/** Such as "Sunday, 3 Jan". */
+const deliveryDay = (iso?: string) =>
+  iso &&
+  new Date(iso).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' });
+
 export function mapProduct(p: any): Product {
   const images: string[] = (p.images || []).map(imageUrl);
   const weightVariants: WeightVariant[] = (p.variants || []).map((v: any) => ({
@@ -61,6 +66,9 @@ export function mapCart(c: any): { items: CartItem[]; bill: Bill } {
     bill: {
       subtotal: rupees(c.subtotal),
       deliveryFee: rupees(c.deliveryFee),
+      standardDeliveryFee: rupees(c.standardDeliveryFee ?? 0),
+      freeDeliveryAbove: rupees(c.freeDeliveryAbove ?? 0),
+      deliveryDay: deliveryDay(c.deliveryDate),
       discount: rupees(c.discount),
       total: rupees(c.total),
       couponCode: c.couponCode,
@@ -73,6 +81,7 @@ export const mapOrder = (o: any): Order => ({
   id: o._id,
   orderNumber: o.orderNumber,
   date: dateTime(o.createdAt),
+  deliveryDay: deliveryDay(o.deliveryDate),
   items: o.items.map(mapItem),
   subtotal: rupees(o.subtotal),
   deliveryFee: rupees(o.deliveryFee),

@@ -40,6 +40,7 @@ export default function CartScreen() {
   const [couponCode, setCouponCode] = useState('');
   const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
   const [couponError, setCouponError] = useState('');
+  const [isTypingCoupon, setIsTypingCoupon] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -148,7 +149,11 @@ export default function CartScreen() {
         />
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+      >
         {/* Cart Items List */}
         <View style={styles.itemsList}>
           {cart.map((item) => (
@@ -195,10 +200,13 @@ export default function CartScreen() {
                     if (couponError) setCouponError('');
                   }}
                   autoCapitalize="characters"
+                  onFocus={() => setIsTypingCoupon(true)}
+                  onBlur={() => setIsTypingCoupon(false)}
                   containerStyle={styles.couponInput}
                 />
                 <Button
                   title="Apply"
+                  variant="secondary"
                   onPress={handleApplyCoupon}
                   loading={isApplyingCoupon}
                   style={styles.couponBtn}
@@ -215,20 +223,15 @@ export default function CartScreen() {
 
         {/* Bill Summary */}
         <View style={styles.priceSummaryContainer}>
-          <PriceSummaryCard
-            subtotal={bill.subtotal}
-            deliveryFee={bill.deliveryFee}
-            couponDiscount={bill.discount}
-            totalAmount={bill.total}
-            couponCode={bill.couponCode}
-          />
+          <PriceSummaryCard bill={bill} itemCount={totalItemCount} />
         </View>
       </ScrollView>
 
-      {/* Checkout Footer */}
+      {/* Checkout Footer. Hidden while typing a coupon, so it can't cover the Apply button. */}
       <View
         style={[
           styles.footer,
+          isTypingCoupon && { display: 'none' },
           { backgroundColor: theme.colors.surface, borderTopColor: theme.colors.border },
         ]}
       >

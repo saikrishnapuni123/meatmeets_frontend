@@ -9,21 +9,23 @@ import { spacing } from '../../tokens/spacing';
 import { fontFamily } from '../../tokens/typography';
 
 export interface PriceSummaryCardProps {
-  subtotal: number;
-  deliveryFee: number;
-  couponDiscount?: number;
-  totalAmount: number;
-  couponCode?: string;
+  bill: {
+    subtotal: number;
+    deliveryFee: number;
+    standardDeliveryFee: number;
+    freeDeliveryAbove: number;
+    discount: number;
+    total: number;
+    couponCode?: string;
+    deliveryDay?: string;
+  };
+  itemCount: number;
 }
 
-export const PriceSummaryCard: React.FC<PriceSummaryCardProps> = ({
-  subtotal,
-  deliveryFee,
-  couponDiscount = 0,
-  totalAmount,
-  couponCode,
-}) => {
+export const PriceSummaryCard: React.FC<PriceSummaryCardProps> = ({ bill, itemCount }) => {
   const { theme } = useTheme();
+  const { subtotal, deliveryFee, standardDeliveryFee, freeDeliveryAbove, discount, couponCode } = bill;
+  const saved = discount + standardDeliveryFee - deliveryFee;
 
   return (
     <Card style={[styles.container, { borderColor: theme.colors.border }]} elevation="xs">
@@ -34,7 +36,7 @@ export const PriceSummaryCard: React.FC<PriceSummaryCardProps> = ({
       {/* Subtotal */}
       <View style={styles.row}>
         <Typography variant="bodySmall" color="textSecondary">
-          Subtotal
+          Item Total ({itemCount} {itemCount === 1 ? 'item' : 'items'})
         </Typography>
         <Typography variant="bodySmall" color="textPrimary">
           ₹{Math.round(subtotal)}
@@ -46,19 +48,35 @@ export const PriceSummaryCard: React.FC<PriceSummaryCardProps> = ({
         <Typography variant="bodySmall" color="textSecondary">
           Delivery Fee
         </Typography>
-        <Typography variant="bodySmall" color="textPrimary">
-          {deliveryFee > 0 ? `₹${Math.round(deliveryFee)}` : 'FREE'}
-        </Typography>
+        {deliveryFee > 0 ? (
+          <Typography variant="bodySmall" color="textPrimary">
+            ₹{Math.round(deliveryFee)}
+          </Typography>
+        ) : (
+          <Typography variant="bodySmall" color="success">
+            {standardDeliveryFee > 0 ? (
+              <Typography variant="bodySmall" color="textDisabled" style={styles.struck}>
+                ₹{Math.round(standardDeliveryFee)}
+              </Typography>
+            ) : null}{' '}
+            FREE
+          </Typography>
+        )}
       </View>
+      {deliveryFee > 0 ? (
+        <Typography variant="caption" color="accent">
+          Add ₹{Math.ceil(freeDeliveryAbove - subtotal)} more for free delivery
+        </Typography>
+      ) : null}
 
       {/* Coupon discount */}
-      {couponDiscount > 0 && (
+      {discount > 0 && (
         <View style={styles.row}>
           <Typography variant="bodySmall" color="success" style={{ fontWeight: '600' }}>
-            Promo Discount {couponCode ? `(${couponCode})` : ''}
+            Coupon Discount {couponCode ? `(${couponCode})` : ''}
           </Typography>
           <Typography variant="bodySmall" color="success" style={{ fontWeight: '600' }}>
-            -₹{Math.round(couponDiscount)}
+            -₹{Math.round(discount)}
           </Typography>
         </View>
       )}
@@ -71,9 +89,19 @@ export const PriceSummaryCard: React.FC<PriceSummaryCardProps> = ({
           To Pay
         </Typography>
         <Typography variant="price" color="primary" style={{ fontSize: 18 }}>
-          ₹{Math.round(totalAmount)}
+          ₹{Math.round(bill.total)}
         </Typography>
       </View>
+      {saved > 0 ? (
+        <Typography variant="bodySmall" color="success">
+          You save ₹{Math.round(saved)} on this order
+        </Typography>
+      ) : null}
+      {bill.deliveryDay ? (
+        <Typography variant="bodySmall" color="textSecondary" style={{ marginTop: spacing[1.5] }}>
+          Arrives on {bill.deliveryDay}
+        </Typography>
+      ) : null}
     </Card>
   );
 };
@@ -84,6 +112,9 @@ const styles = StyleSheet.create({
     borderWidth: borderWidth.thin,
     borderRadius: borderRadius.md,
     width: '100%',
+  },
+  struck: {
+    textDecorationLine: 'line-through',
   },
   title: {
     fontFamily: fontFamily.bold,

@@ -18,6 +18,7 @@ import {
   Button,
   PriceSummaryCard,
   StackScreenHeader,
+  ConfirmDialog,
 } from '../../design-system/components';
 import { getStyles } from './CheckoutScreen.styles';
 import { fontSize } from '../../design-system/tokens/typography';
@@ -40,6 +41,7 @@ export default function CheckoutScreen({ navigation }: Props) {
   const [orderError, setOrderError] = useState('');
 
   // Modals
+  const [confirmVisible, setConfirmVisible] = useState(false);
   const [showAddressModal, setShowAddressModal] = useState(false);
 
   // Start on the default address, and move to an address the customer has just added.
@@ -57,16 +59,17 @@ export default function CheckoutScreen({ navigation }: Props) {
 
   const selectedAddress = addresses.find((a) => a.id === selectedAddressId);
 
+  const handleReview = () => {
+    setOrderError(selectedAddress ? '' : 'Please select a delivery address.');
+    setConfirmVisible(!!selectedAddress);
+  };
+
   const handlePlaceOrder = async () => {
-    if (!selectedAddressId) {
-      setOrderError('Please select a delivery address.');
-      return;
-    }
-    setOrderError('');
+    setConfirmVisible(false);
     setIsPlacingOrder(true);
     try {
-      const { id, orderNumber } = await placeOrder(selectedAddressId);
-      navigation.replace('OrderSuccess', { orderId: id, orderNumber });
+      const { id, orderNumber, deliveryDay } = await placeOrder(selectedAddressId);
+      navigation.replace('OrderSuccess', { orderId: id, orderNumber, deliveryDay });
     } catch (e: any) {
       setOrderError(e.message);
       setIsPlacingOrder(false);
@@ -150,11 +153,8 @@ export default function CheckoutScreen({ navigation }: Props) {
         {/* Price Summary Breakdown */}
         <View style={styles.priceSummaryContainer}>
           <PriceSummaryCard
-            subtotal={bill.subtotal}
-            deliveryFee={bill.deliveryFee}
-            couponDiscount={bill.discount}
-            totalAmount={bill.total}
-            couponCode={bill.couponCode}
+            bill={bill}
+            itemCount={cart.reduce((sum, item) => sum + item.quantity, 0)}
           />
         </View>
 
@@ -193,12 +193,28 @@ export default function CheckoutScreen({ navigation }: Props) {
       >
         <Button
           title={isPlacingOrder ? 'Processing...' : `Place Order  ₹${Math.round(bill.total)}`}
-          onPress={handlePlaceOrder}
+          onPress={handleReview}
           disabled={isPlacingOrder}
           loading={isPlacingOrder}
           style={styles.payBtn}
         />
       </View>
+
+      <ConfirmDialog
+        visible={confirmVisible}
+        title="Place This Order?"
+        message={[
+          `Pay ₹${Math.round(bill.total)} in cash on delivery.`,
+          bill.deliveryDay && `Arrives on ${bill.deliveryDay}.`,
+          selectedAddress && `To ${selectedAddress.addressLine1}, ${selectedAddress.pincode}.`,
+        ]
+          .filter(Boolean)
+          .join('\n')}
+        iconName="bag-check-outline"
+        cancelAction={{ label: 'Go Back', onPress: () => setConfirmVisible(false) }}
+        confirmAction={{ label: 'Place Order', variant: 'primary', onPress: handlePlaceOrder }}
+        onDismiss={() => setConfirmVisible(false)}
+      />
 
       {/* ────────────────── SELECT ADDRESS MODAL ────────────────── */}
       <Modal

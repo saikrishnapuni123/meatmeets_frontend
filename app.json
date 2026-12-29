@@ -30,7 +30,13 @@
       "expo-image",
       "expo-splash-screen",
       "expo-status-bar",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "MeatMeets uses your location to check that we deliver to you and to fill in your address."
+        }
+      ]
     ],
     "extra": {
       "eas": {

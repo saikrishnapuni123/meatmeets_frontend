@@ -98,6 +98,11 @@ export default function OrderDetailScreen() {
               <Typography variant="caption" color="textSecondary" style={{ marginTop: 2 }}>
                 Placed on {order.date}
               </Typography>
+              {order.deliveryDay && order.status !== 'delivered' ? (
+                <Typography variant="bodySmall" color="accent" style={{ marginTop: 4 }}>
+                  Arrives on {order.deliveryDay}
+                </Typography>
+              ) : null}
             </View>
             <Badge label={order.status.replace(/_/g, ' ').toUpperCase()} variant={getStatusColor(order.status)} />
           </View>

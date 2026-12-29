@@ -11,6 +11,7 @@ import {
   Typography,
   Card,
   EmptyState,
+  Link,
 } from '../../design-system/components';
 import { getStyles } from './AlertsScreen.styles';
 
@@ -25,11 +26,9 @@ export default function AlertsScreen() {
       <View style={[styles.header, { borderBottomColor: theme.colors.border }]}>
         <Typography variant="h2">Alerts</Typography>
         {notifications.some((n) => n.isUnread) && (
-          <TouchableOpacity onPress={markAllNotificationsRead}>
-            <Typography variant="bodySmall" color="primary" style={{ fontWeight: '600' }}>
-              Mark all as read
-            </Typography>
-          </TouchableOpacity>
+          <Link variant="bodySmall" style={{ fontWeight: '600' }} onPress={markAllNotificationsRead}>
+            Mark all as read
+          </Link>
         )}
       </View>
 
@@ -57,7 +56,7 @@ export default function AlertsScreen() {
                 color = '#2E7D32';
               } else if (notification.type === 'system') {
                 icon = 'heart-outline';
-                color = '#C8201E';
+                color = theme.colors.primary;
               }
 
               return (

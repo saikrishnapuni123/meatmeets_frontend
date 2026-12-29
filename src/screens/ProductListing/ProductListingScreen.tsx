@@ -47,7 +47,7 @@ export default function ProductListingScreen() {
   // Params
   const { categoryId, categoryName } = route.params || {};
 
-  const { products: dbProducts, cart, savedProducts, addToCart, toggleFavorite } = useApp();
+  const { products: dbProducts, cart, addToCart, updateCartQuantity } = useApp();
 
   // ── States ────────────────────────────────────
   const [selectedCategory, setSelectedCategory] = useState(categoryId || 'All');
@@ -228,26 +228,18 @@ export default function ProductListingScreen() {
         <FlatList
           data={displayedProducts}
           keyExtractor={(item) => item.id}
-          numColumns={2}
           contentContainerStyle={styles.scrollContent}
-          columnWrapperStyle={styles.gridContainer}
           onEndReached={loadNextPage}
           onEndReachedThreshold={0.2}
-          renderItem={({ item }) => {
-            const isFavorited = savedProducts.includes(item.id);
-            const isAdded = cart.some((cItem) => cItem.product.id === item.id);
-
-            return (
-              <ProductCard
-                product={item}
-                isFavorited={isFavorited}
-                isAddedToCart={isAdded}
-                onPress={() => handleProductPress(item.id)}
-                onFavoritePress={() => toggleFavorite(item.id)}
-                onAddPress={() => addToCart(item, 1)}
-              />
-            );
-          }}
+          renderItem={({ item }) => (
+            <ProductCard
+              product={item}
+              quantityOf={(sku) => cart.find((c) => c.sku === sku)?.quantity ?? 0}
+              onPress={() => handleProductPress(item.id)}
+              onAdd={(sku) => addToCart(item, 1, sku)}
+              onQuantityChange={updateCartQuantity}
+            />
+          )}
           ListFooterComponent={
             isLoadingMore ? (
               <View style={styles.loaderContainer}>

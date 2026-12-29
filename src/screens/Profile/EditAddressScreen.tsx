@@ -30,7 +30,7 @@ export default function EditAddressScreen() {
   const { theme } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<ProfileStackParamList>>();
   const route = useRoute<EditAddressRouteProp>();
-  const { addresses, updateAddress } = useApp();
+  const { addresses, updateAddress, user } = useApp();
 
   const { addressId } = route.params;
   const address = addresses.find((addr) => addr.id === addressId);
@@ -141,7 +141,7 @@ export default function EditAddressScreen() {
   };
 
   const handleSave = async () => {
-    if (!recipientName || !phone || !addressLine1 || !pincode || !city || !state) {
+    if (!recipientName || !addressLine1 || !pincode || !city || !state) {
       setErrorDialogVisible(true);
       return;
     }
@@ -161,13 +161,13 @@ export default function EditAddressScreen() {
       });
       setIsSaving(false);
       setSuccessDialogVisible(true);
-    } catch (err) {
+    } catch (err: any) {
       setIsSaving(false);
-      setLocationError('Failed to save address changes. Please try again.');
+      setLocationError(err.message);
     }
   };
 
-  const isFormValid = recipientName.trim() && phone.trim() && addressLine1.trim() && pincode.length === 6 && city.trim() && state.trim() && !isSaving;
+  const isFormValid = recipientName.trim() && addressLine1.trim() && pincode.length === 6 && city.trim() && state.trim() && !isSaving;
 
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
@@ -228,10 +228,10 @@ export default function EditAddressScreen() {
 
         <View style={styles.formGroup}>
           <Typography variant="bodySmall" color="textSecondary" style={styles.inputLabel}>
-            Phone Number *
+            Phone Number (Optional)
           </Typography>
           <Input
-            placeholder="e.g. +91 9876543210"
+            placeholder={`${user.phone} if left empty`}
             value={phone}
             onChangeText={setPhone}
             keyboardType="phone-pad"
@@ -326,19 +326,19 @@ export default function EditAddressScreen() {
             style={[
               styles.detectButton,
               {
-                borderColor: theme.colors.primary,
-                backgroundColor: theme.colors.primaryLight,
+                borderColor: theme.colors.accent,
+                backgroundColor: theme.colors.accentLight,
               },
             ]}
           >
             {detectingLocation ? (
-              <ActivityIndicator size="small" color={theme.colors.primary} />
+              <ActivityIndicator size="small" color={theme.colors.accent} />
             ) : (
-              <Ionicons name="locate-outline" size={20} color={theme.colors.primary} />
+              <Ionicons name="locate-outline" size={20} color={theme.colors.accent} />
             )}
             <Typography
               variant="body"
-              color="primary"
+              color="accent"
               style={{ marginLeft: gap.sm, fontWeight: '700' }}
             >
               {detectingLocation ? 'Detecting Location...' : 'Auto-Detect Current Location'}

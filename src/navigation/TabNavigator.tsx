@@ -38,6 +38,7 @@ export default function TabNavigator() {
 
         return {
           headerShown: false,
+          tabBarHideOnKeyboard: true,
           tabBarIcon: ({ focused, color, size }) => {
             let iconName: keyof typeof Ionicons.glyphMap;
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { TouchableOpacity, StyleSheet, ViewStyle, TextStyle, ActivityIndicator, StyleProp } from 'react-native';
+import { Pressable, StyleSheet, ViewStyle, TextStyle, ActivityIndicator, StyleProp } from 'react-native';
 import { useTheme } from '../../themes/ThemeContext';
 import { Typography } from '../Typography';
 import { borderRadius } from '../../tokens/shape';
@@ -29,6 +29,7 @@ export const Button: React.FC<ButtonProps> = ({
   const { theme } = useTheme();
 
   let buttonStyle: ViewStyle = {};
+  let pressedStyle: ViewStyle = { backgroundColor: theme.colors.hover };
   let labelColor: string = 'textOnBrand';
 
   switch (variant) {
@@ -37,37 +38,43 @@ export const Button: React.FC<ButtonProps> = ({
       labelColor = 'textOnBrand';
       break;
     case 'secondary':
-      buttonStyle = { backgroundColor: theme.colors.primaryLight };
-      labelColor = 'primary';
+      buttonStyle = { backgroundColor: theme.colors.accent };
+      labelColor = 'onAccent';
       break;
     case 'outline':
       buttonStyle = {
         backgroundColor: 'transparent',
         borderWidth: 1.5,
-        borderColor: theme.colors.borderStrong,
+        borderColor: theme.colors.accent,
       };
-      labelColor = 'textPrimary';
+      pressedStyle = { borderColor: theme.colors.hover };
+      labelColor = 'accent';
       break;
     case 'danger':
       buttonStyle = { backgroundColor: theme.colors.error };
+      pressedStyle = { opacity: 0.8 };
       labelColor = 'white';
       break;
   }
 
   return (
-    <TouchableOpacity
+    <Pressable
+      accessibilityRole="button"
       onPress={onPress}
       disabled={disabled || loading}
-      activeOpacity={0.8}
-      style={[
+      style={({ pressed }) => [
         styles.baseButton,
         buttonStyle,
         (disabled || loading) && { opacity: 0.5 },
         style,
+        pressed && pressedStyle,
       ]}
     >
       {loading ? (
-        <ActivityIndicator color="#FFFFFF" size="small" />
+        <ActivityIndicator
+          color={variant === 'outline' ? theme.colors.accent : theme.colors.onPrimary}
+          size="small"
+        />
       ) : (
         <>
           {leftIcon}
@@ -80,7 +87,7 @@ export const Button: React.FC<ButtonProps> = ({
           </Typography>
         </>
       )}
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 

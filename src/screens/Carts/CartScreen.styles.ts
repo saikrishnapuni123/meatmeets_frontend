@@ -50,7 +50,8 @@ export const getStyles = (theme: AppTheme) =>
     },
     couponBtn: {
       height: 48,
-      paddingHorizontal: inset.xl,
+      minWidth: 96,
+      flexShrink: 0,
     },
     appliedCouponCard: {
       flexDirection: 'row',

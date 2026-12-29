@@ -16,9 +16,11 @@ export const lightTheme = {
         onPrimary: palette.white,
 
         // Accent
-        accent: palette.accent500,
+        accent: palette.accent500, // Secondary buttons
         accentLight: palette.accent100,
         onAccent: palette.white,
+        link: palette.accent500,
+        hover: palette.accent400,
 
         // Backgrounds
         background: palette.neutral50,
@@ -71,6 +73,8 @@ export const darkTheme: AppTheme = {
         accent: palette.accent300,
         accentLight: palette.accent500,
         onAccent: palette.neutral900,
+        link: palette.accent300,
+        hover: palette.accent400,
 
         // Backgrounds
         background: palette.dark300,

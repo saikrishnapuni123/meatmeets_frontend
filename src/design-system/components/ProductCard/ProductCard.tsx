@@ -1,87 +1,78 @@
-import React from 'react';
-import { View, TouchableOpacity, StyleSheet, Dimensions, Image } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import React, { useState } from 'react';
+import { View, StyleSheet, Image } from 'react-native';
 import { Typography } from '../Typography';
 import { Badge } from '../Badge';
+import { Button } from '../Button';
 import { Card } from '../Card';
+import { QuantitySelector } from '../QuantitySelector';
+import { WeightSelector } from '../WeightSelector';
 import { useTheme } from '../../themes/ThemeContext';
-import { borderRadius, borderWidth } from '../../tokens/shape';
+import { borderRadius } from '../../tokens/shape';
 import { spacing } from '../../tokens/spacing';
 import { fontFamily } from '../../tokens/typography';
-
-const { width } = Dimensions.get('window');
 
 export interface MiniProduct {
   id: string;
   name: string;
-  category: string;
-  weight: string;
-  price: number;
   badge: string;
   imageUri?: string;
+  weightVariants: { sku: string; label: string; price: number }[];
 }
 
 export interface ProductCardProps {
   product: MiniProduct;
-  isFavorited?: boolean;
-  isAddedToCart?: boolean;
+  /** How many packs of a size are in the cart. */
+  quantityOf: (sku: string) => number;
   onPress: () => void;
-  onFavoritePress?: () => void;
-  onAddPress: () => void;
-  style?: any;
+  onAdd: (sku: string) => void;
+  onQuantityChange: (sku: string, quantity: number) => void;
 }
 
+/** A full-width product: pick a pack size, then add it or change how many. */
 export const ProductCard: React.FC<ProductCardProps> = ({
   product,
-  isFavorited = false,
-  isAddedToCart = false,
+  quantityOf,
   onPress,
-  onFavoritePress,
-  onAddPress,
-  style,
+  onAdd,
+  onQuantityChange,
 }) => {
   const { theme } = useTheme();
+  const [weight, setWeight] = useState(product.weightVariants[0]?.label);
+  const variant =
+    product.weightVariants.find((v) => v.label === weight) ?? product.weightVariants[0];
+  if (!variant) return null;
+  const quantity = quantityOf(variant.sku);
 
   return (
-    <Card onPress={onPress} style={[styles.card, style]} elevation="xs">
-      <View style={styles.cardHeader}>
-        <Badge label={product.badge} />
-      </View>
-
+    <Card onPress={onPress} style={styles.card} elevation="xs">
       {product.imageUri ? (
-        <Image source={{ uri: product.imageUri }} style={styles.productImage} resizeMode="cover" />
+        <Image source={{ uri: product.imageUri }} style={styles.image} resizeMode="cover" />
       ) : (
-        <View style={[styles.productImage, { backgroundColor: theme.colors.surfaceAlt, alignItems: 'center', justifyContent: 'center', height: 100, borderRadius: 8 }]}>
+        <View style={[styles.image, styles.noImage, { backgroundColor: theme.colors.surfaceAlt }]}>
           <Typography style={{ fontSize: 32 }}>🍖</Typography>
         </View>
       )}
-
-      <View style={styles.productDetails}>
-        <Typography variant="bodySmall" style={styles.productName} numberOfLines={1}>
-          {product.name}
-        </Typography>
-        <Typography variant="caption" color="textSecondary" style={{ marginTop: 2 }}>
-          {product.weight}
-        </Typography>
-
-        <View style={styles.priceRow}>
-          <Typography variant="price">₹{Math.round(product.price)}</Typography>
-          <TouchableOpacity
-            onPress={onAddPress}
-            style={[
-              styles.addBtn,
-              {
-                backgroundColor: isAddedToCart ? theme.colors.success : theme.colors.primary,
-              },
-            ]}
-          >
-            <Ionicons
-              name={isAddedToCart ? 'checkmark' : 'add'}
-              size={16}
-              color={theme.colors.onPrimary}
-            />
-          </TouchableOpacity>
-        </View>
+      <Badge label={product.badge} />
+      <Typography variant="body" style={styles.name}>
+        {product.name}
+      </Typography>
+      <WeightSelector
+        weights={product.weightVariants.map((v) => v.label)}
+        selectedWeight={variant.label}
+        onSelectWeight={setWeight}
+      />
+      <View style={styles.priceRow}>
+        <Typography variant="price">₹{Math.round(variant.price * Math.max(quantity, 1))}</Typography>
+        {quantity > 0 ? (
+          <QuantitySelector
+            quantity={quantity}
+            onIncrement={() => onQuantityChange(variant.sku, quantity + 1)}
+            onDecrement={() => onQuantityChange(variant.sku, quantity - 1)}
+            style={styles.action}
+          />
+        ) : (
+          <Button title="Add" onPress={() => onAdd(variant.sku)} style={styles.action} />
+        )}
       </View>
     </Card>
   );
@@ -89,54 +80,29 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
 const styles = StyleSheet.create({
   card: {
-    width: (width - 48) / 2,
-    borderRadius: borderRadius.md,
-    borderWidth: borderWidth.thin,
-    padding: spacing[3],
-    marginBottom: spacing[4],
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  productEmoji: {
-    fontSize: 54,
-    textAlign: 'center',
-    marginVertical: spacing[3],
-  },
-  productImage: {
     width: '100%',
-    height: 100,
+    marginBottom: spacing[4],
+    gap: spacing[3],
+  },
+  image: {
+    width: '100%',
+    height: 180,
     borderRadius: borderRadius.sm,
-    marginVertical: spacing[3],
   },
-  productDetails: {
-    marginTop: spacing[1],
-  },
-  productName: {
-    fontFamily: fontFamily.bold,
-  },
-  ratingRow: {
-    flexDirection: 'row',
+  noImage: {
     alignItems: 'center',
-    marginTop: 4,
+    justifyContent: 'center',
   },
-  ratingText: {
-    fontFamily: fontFamily.semiBold,
-    marginLeft: 2,
+  name: {
+    fontFamily: fontFamily.bold,
   },
   priceRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: spacing[3],
   },
-  addBtn: {
-    width: 28,
-    height: 28,
-    borderRadius: borderRadius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
+  action: {
+    width: 130,
+    height: 42,
   },
 });

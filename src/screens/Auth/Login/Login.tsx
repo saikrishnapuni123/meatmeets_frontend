@@ -10,13 +10,12 @@ import {
   Platform,
   ScrollView,
   StatusBar,
-  Text,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { palette } from '../../../design-system/tokens/colors';
-import { Typography, Input, Button } from '../../../design-system/components';
+import { Typography, Input, Button, Link } from '../../../design-system/components';
 import { AuthStackParamList } from '../../../navigation/types';
 import { useApp } from '../../../context/AppContext';
 import { styles } from './Login.styles';
@@ -124,12 +123,9 @@ export default function LoginScreen() {
           <View style={styles.footer}>
             <Typography variant="body" color="textSecondary" align="center">
               New here?{' '}
-              <Text
-                style={[styles.signupBold, { color: palette.brand500 }]}
-                onPress={handleSignupRedirect}
-              >
+              <Link style={styles.signupBold} onPress={handleSignupRedirect}>
                 Create Account
-              </Text>
+              </Link>
             </Typography>
           </View>
         </ScrollView>
